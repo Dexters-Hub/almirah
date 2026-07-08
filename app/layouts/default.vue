@@ -10,6 +10,7 @@
         <NuxtLink to="/documents">Documents</NuxtLink>
         <NuxtLink to="/events">Events</NuxtLink>
         <NuxtLink to="/map">Map</NuxtLink>
+        <NuxtLink to="/settings" aria-label="Settings">Settings</NuxtLink>
         <NuxtLink to="/documents/new" class="cta">Add +</NuxtLink>
       </nav>
     </header>

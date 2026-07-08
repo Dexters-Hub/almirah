@@ -106,7 +106,7 @@ function build() {
 
   sim?.stop();
   sim = forceSimulation<SimNode, SimLink>(ns)
-    .velocityDecay(0.42)
+    .velocityDecay(0.55)
     .force("charge", forceManyBody().strength(-360))
     .force("link", forceLink<SimNode, SimLink>(ls).id((d: any) => d.id).distance(100).strength(0.65))
     .force("center", forceCenter(w / 2, h / 2))
@@ -139,12 +139,15 @@ watch([elW, elH], ([w, h]) => {
 const pointer = { x: 0, y: 0, active: false };
 function pointerForce(alpha: number) {
   if (!pointer.active) return;
-  const R = 150;
+  const R = 118, DEAD = 40;
   for (const nd of nodes.value as SimNode[]) {
+    // Never shove the node you're aiming at, or nodes right under the cursor —
+    // otherwise they flee and you can't click them.
+    if (nd.id === hovered.value) continue;
     const dx = nd.x - pointer.x, dy = nd.y - pointer.y;
     const d = Math.hypot(dx, dy) || 1;
-    if (d < R) {
-      const push = (1 - d / R) * 26 * alpha;
+    if (d < R && d > DEAD) {
+      const push = (1 - d / R) * 6 * alpha; // gentle
       nd.vx = (nd.vx ?? 0) + (dx / d) * push;
       nd.vy = (nd.vy ?? 0) + (dy / d) * push;
     }
@@ -155,7 +158,7 @@ function onSvgMove(e: PointerEvent) {
   const g = toGraph(e.clientX, e.clientY);
   pointer.x = g.gx; pointer.y = g.gy;
   pointer.active = true;
-  sim?.alphaTarget(0.2).restart(); // keep it alive while the cursor is in
+  sim?.alphaTarget(0.08).restart(); // gentle drift, not a stampede
 }
 function onSvgLeave() {
   pointer.active = false;
