@@ -9,7 +9,14 @@ export default defineNuxtConfig({
 
   modules: ["@pinia/nuxt", "@vite-pwa/nuxt"],
 
-  css: ["~/assets/css/main.css"],
+  css: [
+    // Self-hosted fonts (offline-first, no CDN). Latin + Malayalam.
+    "@fontsource-variable/manrope",
+    "@fontsource-variable/fraunces",
+    "@fontsource/noto-sans-malayalam/400.css",
+    "@fontsource/noto-sans-malayalam/600.css",
+    "~/assets/css/main.css",
+  ],
 
   app: {
     pageTransition: { name: "page", mode: "out-in" },

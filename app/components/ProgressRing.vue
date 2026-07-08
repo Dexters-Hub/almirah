@@ -29,7 +29,7 @@ const complete = computed(() => props.max > 0 && props.value >= props.max);
       <circle :cx="size / 2" :cy="size / 2" :r="r" fill="none"
         stroke="var(--line-strong)" stroke-width="7" />
       <circle :cx="size / 2" :cy="size / 2" :r="r" fill="none"
-        :stroke="complete ? 'var(--ok)' : 'var(--brass)'" stroke-width="7" stroke-linecap="round"
+        :stroke="complete ? 'var(--ok)' : 'var(--gold)'" stroke-width="7" stroke-linecap="round"
         :stroke-dasharray="circ" :stroke-dashoffset="offset"
         :transform="`rotate(-90 ${size / 2} ${size / 2})`" />
     </svg>

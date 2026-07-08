@@ -60,7 +60,7 @@ async function save() {
         </select>
         <Transition name="hintfx">
           <div v-if="selectedType?.hint" class="row"
-            style="margin-top:12px;background:var(--brass-tint);color:var(--warn);padding:10px 14px;border-radius:var(--r-sm);font-size:0.9rem;font-weight:600">
+            style="margin-top:12px;background:var(--gold-soft);color:var(--warn);padding:10px 14px;border-radius:var(--r-sm);font-size:0.9rem;font-weight:600">
             💡 {{ selectedType.hint }}
           </div>
         </Transition>

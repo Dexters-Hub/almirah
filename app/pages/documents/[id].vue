@@ -130,11 +130,11 @@ async function remove() {
           <option value="">Link to a life event…</option>
           <option v-for="e in allEvents" :key="e.id" :value="e.id">{{ e.title }}</option>
         </select>
-        <button class="brass" @click="linkToEvent" :disabled="!linkEventId">Link</button>
+        <button class="primary" @click="linkToEvent" :disabled="!linkEventId">Link</button>
       </div>
     </section>
 
-    <button class="danger-text" @click="remove" v-reveal="4">Delete document</button>
+    <button class="link-btn" @click="remove" v-reveal="4">Delete document</button>
   </div>
   <div v-else class="empty card card-lg">
     <div class="art">🤷</div><p class="muted">Document not found.</p>
