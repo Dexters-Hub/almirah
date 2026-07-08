@@ -35,7 +35,10 @@ const pad = (n: number) => String(n + 1).padStart(2, "0");
     <div v-if="filtered.length" class="index" v-reveal="{ delay: 0.07 }">
       <NuxtLink v-for="(d, i) in filtered" :key="d.id" :to="`/documents/${d.id}`" class="index-row">
         <span class="num">{{ pad(i) }}</span>
-        <span class="name">{{ d.title }}</span>
+        <span class="row" style="gap:12px">
+          <span class="di" aria-hidden="true"><DocIcon :type="d.typeKey" :size="18" /></span>
+          <span class="name">{{ d.title }}</span>
+        </span>
         <span class="cat">{{ cat(d) }}</span>
         <ExpiryBadge :doc="d" />
       </NuxtLink>
@@ -43,3 +46,8 @@ const pad = (n: number) => String(n + 1).padStart(2, "0");
     <p v-else class="muted">No documents match “{{ q }}”.</p>
   </div>
 </template>
+
+<style scoped>
+.di { color: var(--ink-3); display: inline-flex; }
+.index-row:hover .di { color: var(--accent); }
+</style>

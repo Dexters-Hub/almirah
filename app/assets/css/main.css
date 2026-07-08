@@ -60,6 +60,16 @@
   }
 }
 
+/* Selectable accent themes (chosen in onboarding). data-accent on <html>. */
+:root[data-accent="ink"] { --accent: #2c2b28; --accent-2: #171614; --accent-soft: #ececea; }
+:root[data-accent="clay"] { --accent: #a1583d; --accent-2: #833f27; --accent-soft: #f4e8e1; }
+:root[data-accent="indigo"] { --accent: #3b4a86; --accent-2: #2a3766; --accent-soft: #e9ebf6; }
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="ink"] { --accent: #cbc9c3; --accent-2: #e4e2dc; --accent-soft: #242320; }
+  :root[data-accent="clay"] { --accent: #d98e6f; --accent-2: #e8ab8f; --accent-soft: #33211a; }
+  :root[data-accent="indigo"] { --accent: #8f9bd6; --accent-2: #aab4e4; --accent-soft: #1e243f; }
+}
+
 * { box-sizing: border-box; }
 html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 90px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

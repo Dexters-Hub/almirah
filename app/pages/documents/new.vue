@@ -16,6 +16,23 @@ const expiryDate = ref("");
 const physicalLocation = ref("");
 const attachment = ref<File | null>(null);
 
+// Optional, opt-in integration: resolve an Indian PIN → district/state.
+// The ONLY thing that ever touches the network, and only a PIN (not personal).
+const pin = ref("");
+const area = ref("");
+const pinState = ref<"idle" | "loading" | "done" | "error">("idle");
+async function lookupPin() {
+  const v = pin.value.trim();
+  if (!/^\d{6}$/.test(v)) { area.value = ""; pinState.value = "idle"; return; }
+  pinState.value = "loading";
+  try {
+    const res = await fetch(`https://api.postalpincode.in/pincode/${v}`);
+    const po = (await res.json())?.[0]?.PostOffice?.[0];
+    if (po) { area.value = `${po.District}, ${po.State}`; pinState.value = "done"; }
+    else { area.value = ""; pinState.value = "error"; }
+  } catch { pinState.value = "error"; }
+}
+
 const selectedType = computed(() => DOCUMENT_TYPE_MAP[typeKey.value]);
 
 watch(typeKey, (k) => {
@@ -39,6 +56,7 @@ async function save() {
     issueDate: issueDate.value || undefined,
     expiryDate: expiryDate.value || undefined,
     physicalLocation: physicalLocation.value.trim() || undefined,
+    notes: area.value ? `Issued area: ${area.value}` : undefined,
     fileId,
   });
   toast(`Saved “${doc.title}”`);
@@ -96,6 +114,19 @@ async function save() {
       <div>
         <label for="num">Document number <span class="hint">optional — stored on-device, shown masked</span></label>
         <input id="num" v-model="number" inputmode="text" autocomplete="off" />
+      </div>
+
+      <div>
+        <label for="pin">Issued-at PIN code
+          <span class="hint">optional · looks up district & state online (only the PIN — nothing personal)</span>
+        </label>
+        <div class="row" style="align-items:center">
+          <input id="pin" v-model="pin" inputmode="numeric" maxlength="6" placeholder="e.g. 695001"
+            style="max-width:180px" @input="lookupPin" />
+          <span v-if="pinState === 'loading'" class="muted" style="font-size:.88rem">Looking up…</span>
+          <span v-else-if="pinState === 'done'" class="badge ok"><span class="dot"></span>{{ area }}</span>
+          <span v-else-if="pinState === 'error'" class="muted" style="font-size:.88rem">Couldn't find that PIN</span>
+        </div>
       </div>
 
       <div>

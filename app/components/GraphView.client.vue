@@ -106,11 +106,12 @@ function build() {
 
   sim?.stop();
   sim = forceSimulation<SimNode, SimLink>(ns)
-    .velocityDecay(0.5) // heavy damping → no wobble
+    .velocityDecay(0.42)
     .force("charge", forceManyBody().strength(-360))
     .force("link", forceLink<SimNode, SimLink>(ls).id((d: any) => d.id).distance(100).strength(0.65))
     .force("center", forceCenter(w / 2, h / 2))
     .force("collide", forceCollide<SimNode>().radius((d) => radius(d) + 22))
+    .force("pointer", pointerForce) // cursor repels nearby nodes — "molecules"
     .stop();
 
   // Pre-warm: settle synchronously so the graph appears at rest, no fly-in.
@@ -133,6 +134,34 @@ watch([elW, elH], ([w, h]) => {
     fit();
   }
 });
+
+// ---- cursor "molecular" force ----
+const pointer = { x: 0, y: 0, active: false };
+function pointerForce(alpha: number) {
+  if (!pointer.active) return;
+  const R = 150;
+  for (const nd of nodes.value as SimNode[]) {
+    const dx = nd.x - pointer.x, dy = nd.y - pointer.y;
+    const d = Math.hypot(dx, dy) || 1;
+    if (d < R) {
+      const push = (1 - d / R) * 26 * alpha;
+      nd.vx = (nd.vx ?? 0) + (dx / d) * push;
+      nd.vy = (nd.vy ?? 0) + (dy / d) * push;
+    }
+  }
+}
+function onSvgMove(e: PointerEvent) {
+  if (panning) { onBgMove(e); return; }
+  const g = toGraph(e.clientX, e.clientY);
+  pointer.x = g.gx; pointer.y = g.gy;
+  pointer.active = true;
+  sim?.alphaTarget(0.2).restart(); // keep it alive while the cursor is in
+}
+function onSvgLeave() {
+  pointer.active = false;
+  panning = false;
+  sim?.alphaTarget(0);
+}
 
 // ---- pan / zoom (manual, crisp, no extra deps) ----
 function onWheel(e: WheelEvent) {
@@ -226,7 +255,7 @@ onBeforeUnmount(() => { sim?.stop(); if (raf) cancelAnimationFrame(raf); });
 <template>
   <div ref="wrap" class="graph-root" :style="{ height }">
     <svg ref="svgEl" class="graph-svg" @wheel="onWheel"
-      @pointerdown="onBgDown" @pointermove="onBgMove" @pointerup="onBgUp" @pointerleave="onBgUp"
+      @pointerdown="onBgDown" @pointermove="onSvgMove" @pointerup="onBgUp" @pointerleave="onSvgLeave"
       :class="{ panning }">
       <g :transform="`translate(${view.x} ${view.y}) scale(${view.k})`">
         <!-- edges -->

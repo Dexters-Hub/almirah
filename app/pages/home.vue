@@ -5,6 +5,20 @@ import { useLiveQuery } from "~/composables/useLiveQuery";
 import { expiryState, urgencyRank } from "~/lib/lifecycle";
 import { buildGraph, type GraphData } from "~/lib/graph";
 import type { Document } from "~/lib/model";
+import { usePrefs } from "~/composables/usePrefs";
+
+const { prefs } = usePrefs();
+const greeting = computed(() => {
+  const h = new Date().getHours();
+  const g = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  return prefs.name ? `${g}, ${prefs.name}` : g;
+});
+const lead = computed(() => ({
+  renewals: "Your renewals, front and centre — nothing lapses on your watch.",
+  family: "Your family's papers and the moments that need them, in one calm place.",
+  property: "Deeds, vehicles and tax — the whole paper trail, connected.",
+  all: "A quiet, private record of everything — what it's for, when it lapses, how it connects.",
+}[prefs.focus]));
 
 const docs = useLiveQuery<Document[]>(() => db.documents.toArray(), []);
 const attention = computed(() =>
@@ -25,16 +39,13 @@ onMounted(async () => {
 
 <template>
   <div>
-    <!-- Hero — type is the design -->
-    <section v-reveal="0" style="max-width:18ch;margin-bottom:12px">
-      <p class="marker"><b>01</b> Your almirah</p>
-    </section>
+    <!-- Hero — personalised -->
+    <p class="marker" v-reveal="0" style="margin-bottom:12px">{{ greeting }}</p>
     <h1 v-reveal="{ delay: 0.04 }" style="max-width:16ch;margin-bottom:20px">
       Everything important, and how it holds together.
     </h1>
-    <p v-reveal="{ delay: 0.08 }" class="muted" style="max-width:46ch;font-size:1.1rem;margin-bottom:8px">
-      A quiet, private record of your documents — what they're for, when they lapse,
-      and every life event that leans on them. On this device, nowhere else.
+    <p v-reveal="{ delay: 0.08 }" class="muted" style="max-width:48ch;font-size:1.1rem;margin-bottom:8px">
+      {{ lead }}
     </p>
 
     <NuxtLink v-if="attention.length" to="/documents" v-reveal="{ delay: 0.12 }"
@@ -44,10 +55,10 @@ onMounted(async () => {
     </NuxtLink>
 
     <template v-if="hasDocs">
-      <!-- 02 — Timeline -->
+      <!-- 02 — Vertical timeline -->
       <section style="margin-top:64px">
-        <p class="marker" v-reveal="0" style="margin-bottom:20px"><b>02</b> Coming up</p>
-        <EventTimeline />
+        <p class="marker" v-reveal="0" style="margin-bottom:24px"><b>02</b> Your timeline</p>
+        <VerticalTimeline />
       </section>
 
       <!-- 03 — The web -->
