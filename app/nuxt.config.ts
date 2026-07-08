@@ -19,6 +19,7 @@ export default defineNuxtConfig({
   ],
 
   app: {
+    // Snappy opacity fade — quick enough to feel instant, no fly-in.
     pageTransition: { name: "page", mode: "out-in" },
     head: {
       title: "Almirah",

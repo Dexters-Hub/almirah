@@ -40,6 +40,8 @@
   --r: 14px; --r-sm: 10px; --r-lg: 20px; --r-pill: 999px;
   --tap: 44px; --gap: 16px;
   --sidebar: 260px; --content: 1060px;
+  /* One buttery easing curve used everywhere for a cohesive feel. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -67,14 +69,22 @@ body {
 }
 :lang(ml), .ml { font-family: var(--font-ml); letter-spacing: 0; }
 
-/* Restrained type scale — display reserved for h1 + wordmark only. */
-h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.55rem, 2.4vw, 1.95rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 .3em; }
-h2 { font-family: var(--font-ui); font-weight: 680; font-size: 1.08rem; letter-spacing: -0.01em; margin: 0 0 .4em; }
-h3 { font-family: var(--font-ui); font-weight: 680; font-size: .98rem; margin: 0 0 .3em; }
+/* Type-led scale — big confident display, editorial rhythm. */
+h1 { font-family: var(--font-display); font-optical-sizing: auto; font-weight: 420; font-size: clamp(2.1rem, 4.4vw, 3.1rem); line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 .25em; }
+h2 { font-family: var(--font-display); font-weight: 440; font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 .35em; }
+h3 { font-family: var(--font-ui); font-weight: 680; font-size: 1rem; letter-spacing: -0.01em; margin: 0 0 .3em; }
 p { margin: 0 0 .7em; }
-a { color: var(--accent); text-underline-offset: 3px; }
 
-.eyebrow { text-transform: uppercase; letter-spacing: .18em; font-size: .66rem; font-weight: 700; color: var(--ink-3); }
+/* Plain content links get a quiet animated underline. */
+a { color: var(--ink); text-decoration: none; }
+a:not(.btn):not(.side-link):not(.tile) {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 0% 1.5px; background-position: 0 100%; background-repeat: no-repeat;
+  padding-bottom: 1px; transition: background-size .4s var(--ease); color: var(--accent);
+}
+a:not(.btn):not(.side-link):not(.tile):hover { background-size: 100% 1.5px; }
+
+.eyebrow { text-transform: uppercase; letter-spacing: .2em; font-size: .68rem; font-weight: 700; color: var(--ink-3); }
 .muted { color: var(--ink-2); }
 .faint { color: var(--ink-3); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 5px; }
@@ -87,10 +97,10 @@ button, .btn {
   padding: 0 18px; border-radius: var(--r-pill);
   border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  text-decoration: none; transition: border-color .18s ease, background .18s ease, color .18s ease, opacity .18s ease;
+  text-decoration: none; transition: border-color .25s var(--ease), background .25s var(--ease), color .25s var(--ease), transform .25s var(--ease);
 }
 button:hover, .btn:hover { border-color: var(--ink-3); }
-button:active, .btn:active { opacity: .8; }
+button:active, .btn:active { transform: scale(0.97); }
 button:disabled { opacity: .4; cursor: not-allowed; }
 .btn.primary, button.primary { background: var(--accent); color: #f4f2ea; border-color: transparent; }
 @media (prefers-color-scheme: dark) { .btn.primary, button.primary { color: #0f1712; } }
@@ -180,9 +190,9 @@ select { appearance: none; padding-right: 38px;
   display: flex; align-items: center; gap: 14px; background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--r); padding: 13px 15px;
   color: inherit; text-decoration: none;
-  transition: border-color .18s ease, background .18s ease;
+  transition: border-color .25s var(--ease), background .25s var(--ease), transform .25s var(--ease);
 }
-.tile:hover { border-color: var(--line-2); background: var(--panel); }
+.tile:hover { border-color: var(--line-2); background: var(--panel); transform: translateX(3px); }
 .tile .grow { flex: 1; min-width: 0; }
 .tile .title { font-weight: 640; font-size: .96rem; }
 .tile .sub { color: var(--ink-3); font-size: .84rem; }
@@ -231,10 +241,10 @@ select { appearance: none; padding-right: 38px;
 .toast { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; background: var(--ink); color: var(--bg); padding: 11px 17px; border-radius: var(--r-pill); font-weight: 620; font-size: .9rem; box-shadow: var(--shadow-3); }
 .toast .tick { width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #fff; font-size: .72rem; }
 
-/* ---- Page transition (subtle) ---------------------------------------- */
-.page-enter-active, .page-leave-active { transition: opacity .24s ease, transform .24s ease; }
-.page-enter-from { opacity: 0; transform: translateY(6px); }
-.page-leave-to { opacity: 0; }
+/* ---- Page transition (snappy) ---------------------------------------- */
+.page-enter-active { transition: opacity .22s var(--ease); }
+.page-leave-active { transition: opacity .1s var(--ease); }
+.page-enter-from, .page-leave-to { opacity: 0; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 

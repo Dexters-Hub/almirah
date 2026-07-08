@@ -78,12 +78,15 @@ const nodeView = computed(() => {
 function build() {
   const w = elW.value || 800;
   const h = elH.value || 500;
-  const ns: SimNode[] = props.data.nodes.map((n, i) => ({
-    ...n,
-    x: w / 2 + Math.cos(i) * 60,
-    y: h / 2 + Math.sin(i) * 60,
+  const n = props.data.nodes.length || 1;
+  // Seed on a ring so the layout opens outward, not exploding from a point.
+  const R = Math.min(w, h) * 0.32 + n * 6;
+  const ns: SimNode[] = props.data.nodes.map((node, i) => ({
+    ...node,
+    x: w / 2 + Math.cos((i / n) * Math.PI * 2) * R,
+    y: h / 2 + Math.sin((i / n) * Math.PI * 2) * R,
   }));
-  const byId = new Map(ns.map((n) => [n.id, n]));
+  const byId = new Map(ns.map((nd) => [nd.id, nd]));
   const ls: SimLink[] = props.data.links
     .map((l) => ({ source: byId.get(l.source), target: byId.get(l.target), role: l.role }))
     .filter((l) => l.source && l.target);
@@ -93,14 +96,21 @@ function build() {
 
   sim?.stop();
   sim = forceSimulation<SimNode, SimLink>(ns)
-    .force("charge", forceManyBody().strength(-420))
-    .force("link", forceLink<SimNode, SimLink>(ls).id((d: any) => d.id).distance(110).strength(0.6))
+    .velocityDecay(0.5) // heavy damping → no wobble
+    .force("charge", forceManyBody().strength(-360))
+    .force("link", forceLink<SimNode, SimLink>(ls).id((d: any) => d.id).distance(100).strength(0.65))
     .force("center", forceCenter(w / 2, h / 2))
     .force("collide", forceCollide<SimNode>().radius((d) => radius(d) + 22))
-    .alpha(1)
-    .on("tick", () => {
-      if (!raf) raf = requestAnimationFrame(() => { frame.value++; raf = 0; });
-    });
+    .stop();
+
+  // Pre-warm: settle synchronously so the graph appears at rest, no fly-in.
+  for (let i = 0; i < 260; i++) sim.tick();
+  // Live ticks (from drag) push new positions to the DOM via rAF.
+  sim.on("tick", () => {
+    if (!raf) raf = requestAnimationFrame(() => { frame.value++; raf = 0; });
+  });
+  frame.value++;
+  fit();
 }
 
 onMounted(build);
@@ -108,7 +118,9 @@ watch(() => props.data, build, { deep: false });
 watch([elW, elH], ([w, h]) => {
   if (sim && w && h) {
     sim.force("center", forceCenter(w / 2, h / 2));
-    sim.alpha(0.4).restart();
+    for (let i = 0; i < 40; i++) sim.tick();
+    frame.value++;
+    fit();
   }
 });
 
@@ -196,13 +208,7 @@ function fit() {
   view.x = w / 2 - ((minX + maxX) / 2) * k;
   view.y = h / 2 - ((minY + maxY) / 2) * k;
 }
-const shuffle = () => sim?.alpha(1).restart();
-
-// once things settle, gently fit
-let settle = 0;
-watch(frame, () => {
-  if (settle < 60) { settle++; if (settle === 60) fit(); }
-});
+const shuffle = () => sim?.alpha(0.6).restart();
 
 onBeforeUnmount(() => { sim?.stop(); if (raf) cancelAnimationFrame(raf); });
 </script>

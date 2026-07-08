@@ -10,18 +10,20 @@ export default defineNuxtPlugin((nuxtApp) => {
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-  // v-reveal="index" or v-reveal="{ delay, y }" — element rises + fades in.
+  // v-reveal — a whisper of a fade-up. Fast, tiny travel, tightly clamped
+  // stagger so lists never feel like they "fly in" one by one.
   nuxtApp.vueApp.directive("reveal", {
     mounted(el: HTMLElement, binding) {
       if (reduced) return;
       const v = binding.value ?? {};
       const index = typeof v === "number" ? v : 0;
-      const delay = (typeof v === "object" ? v.delay : undefined) ?? index * 0.06;
-      const y = (typeof v === "object" ? v.y : undefined) ?? 16;
+      const rawDelay = (typeof v === "object" ? v.delay : undefined) ?? index * 0.04;
+      const delay = Math.min(rawDelay, 0.18); // never let stagger drag
+      const y = (typeof v === "object" ? v.y : undefined) ?? 7;
       gsap.fromTo(
         el,
         { autoAlpha: 0, y },
-        { autoAlpha: 1, y: 0, duration: 0.55, delay, ease: "power3.out" },
+        { autoAlpha: 1, y: 0, duration: 0.4, delay, ease: "power2.out" },
       );
     },
   });
