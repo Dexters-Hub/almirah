@@ -1,0 +1,21 @@
+# dependencies
+node_modules
+# nuxt
+app/.nuxt
+app/.output
+app/.data
+# build output
+dist
+.output
+# logs
+*.log
+npm-debug.log*
+# env & secrets — never commit
+.env
+.env.*
+!.env.example
+# os / editor
+.DS_Store
+.idea
+.vscode
+*.local

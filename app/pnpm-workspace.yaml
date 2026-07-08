@@ -1,0 +1,6 @@
+# These packages fetch/compile native binaries at install time and are
+# required for Vite/Nuxt to run. Approved to run their build scripts.
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  vue-demi: true

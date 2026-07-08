@@ -1,0 +1,92 @@
+<script setup lang="ts">
+import { ref, computed, watch } from "vue";
+import { useRouter } from "vue-router";
+import { DOCUMENT_TYPES, DOCUMENT_TYPE_MAP } from "~/data/templates.india";
+import { addDocument, suggestExpiry } from "~/lib/repo";
+
+const router = useRouter();
+
+const typeKey = ref("");
+const title = ref("");
+const number = ref("");
+const issueDate = ref("");
+const expiryDate = ref("");
+const physicalLocation = ref("");
+
+const selectedType = computed(() => DOCUMENT_TYPE_MAP[typeKey.value]);
+
+// Choosing a type pre-fills a sensible title and auto-suggests an expiry date
+// from the type's typical validity + issue date — minimal typing by design.
+watch(typeKey, (k) => {
+  if (k && !title.value) title.value = DOCUMENT_TYPE_MAP[k]?.label ?? "";
+});
+watch([typeKey, issueDate], () => {
+  const s = suggestExpiry(typeKey.value, issueDate.value || undefined);
+  if (s) expiryDate.value = s;
+});
+
+const canSave = computed(() => !!typeKey.value && !!title.value.trim());
+
+async function save() {
+  if (!canSave.value) return;
+  const doc = await addDocument({
+    title: title.value.trim(),
+    typeKey: typeKey.value,
+    number: number.value.trim() || undefined,
+    issueDate: issueDate.value || undefined,
+    expiryDate: expiryDate.value || undefined,
+    physicalLocation: physicalLocation.value.trim() || undefined,
+  });
+  router.push(`/documents/${doc.id}`);
+}
+</script>
+
+<template>
+  <div class="stack">
+    <h1>Add a document</h1>
+
+    <div class="card stack">
+      <div>
+        <label for="type">What kind of document is it?</label>
+        <select id="type" v-model="typeKey">
+          <option value="" disabled>Choose a type…</option>
+          <option v-for="t in DOCUMENT_TYPES" :key="t.key" :value="t.key">
+            {{ t.emoji }} {{ t.label }}
+          </option>
+        </select>
+        <p v-if="selectedType?.hint" class="muted" style="margin-top:8px">💡 {{ selectedType.hint }}</p>
+      </div>
+
+      <div>
+        <label for="title">Name it <span class="hint">so you recognise it at a glance</span></label>
+        <input id="title" v-model="title" placeholder="e.g. Amma's passport" />
+      </div>
+
+      <div>
+        <label for="loc">Where is the original kept? <span class="hint">the question families actually ask</span></label>
+        <input id="loc" v-model="physicalLocation" placeholder="e.g. Steel almirah, top drawer" />
+      </div>
+
+      <div class="row" style="align-items:flex-start">
+        <div style="flex:1;min-width:180px">
+          <label for="issue">Issued on</label>
+          <input id="issue" v-model="issueDate" type="date" />
+        </div>
+        <div style="flex:1;min-width:180px">
+          <label for="expiry">Expires on <span class="hint" v-if="selectedType?.expires">auto-filled, adjust if needed</span></label>
+          <input id="expiry" v-model="expiryDate" type="date" :disabled="selectedType && !selectedType.expires" />
+        </div>
+      </div>
+
+      <div>
+        <label for="num">Document number <span class="hint">optional — stored on-device, shown masked</span></label>
+        <input id="num" v-model="number" inputmode="text" autocomplete="off" />
+      </div>
+
+      <div class="row">
+        <button class="primary" :disabled="!canSave" @click="save">Save document</button>
+        <NuxtLink class="btn" to="/documents">Cancel</NuxtLink>
+      </div>
+    </div>
+  </div>
+</template>
