@@ -6,6 +6,7 @@ import { link } from "~/lib/repo";
 import { LIFE_EVENT_TEMPLATE_MAP, DOCUMENT_TYPE_MAP } from "~/data/templates.india";
 import type { LifeEvent, Document, Link } from "~/lib/model";
 import { useToast } from "~/composables/useToast";
+import { eventRemark } from "~/lib/remarks";
 import { buildGraph, type GraphData } from "~/lib/graph";
 
 const route = useRoute();
@@ -37,6 +38,7 @@ async function setDate(e: Event) {
 const template = computed(() =>
   event.value?.templateKey ? LIFE_EVENT_TEMPLATE_MAP[event.value.templateKey] : undefined,
 );
+const evRemark = computed(() => eventRemark(event.value?.templateKey));
 const checklist = computed(() => {
   const attachedDocIds = new Set(edges.value.map((e) => e.from));
   return (template.value?.requires ?? []).map((typeKey) => {
@@ -72,6 +74,7 @@ async function remove() {
         <p class="marker" style="margin-bottom:10px">Life event</p>
         <h1 style="margin:0;max-width:16ch">{{ event.title }}</h1>
         <p v-if="template" class="muted" style="margin:10px 0 0;max-width:42ch">{{ template.description }}</p>
+        <p v-if="evRemark" class="muted" style="margin:8px 0 0;font-family:var(--font-display);font-style:italic;font-size:1.05rem;max-width:42ch">“{{ evRemark }}”</p>
       </div>
       <label style="font-size:.8rem;color:var(--ink-3)">
         <span class="marker" style="display:block;margin-bottom:6px">Date</span>
@@ -79,7 +82,7 @@ async function remove() {
       </label>
     </div>
 
-    <!-- Progress — one quiet typographic block -->
+    <!-- Progress, one quiet typographic block -->
     <section class="row" v-reveal="{ delay: 0.05 }" style="gap:26px;align-items:center;margin-top:44px">
       <ProgressRing :value="readyCount" :max="total" :size="92" />
       <div>
@@ -119,7 +122,7 @@ async function remove() {
     <p v-if="template?.produces?.length" class="muted" v-reveal="{ delay: 0.12 }" style="margin-top:36px;max-width:52ch">
       <span class="marker" style="display:block;margin-bottom:6px">Usually produces</span>
       {{ template.produces.map((k) => DOCUMENT_TYPE_MAP[k]?.label).filter(Boolean).join(", ") }}
-      — add these once you receive them.
+     , add these once you receive them.
     </p>
 
     <button class="link-btn" @click="remove" style="margin-top:32px">Delete event</button>

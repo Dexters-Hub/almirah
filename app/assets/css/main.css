@@ -9,7 +9,7 @@
 :root {
   --font-ui: "Manrope Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
-  --font-ml: "Noto Sans Malayalam", var(--font-ui);
+  --font-ml: "Manjari", "Noto Sans Malayalam", var(--font-ui);
 
   /* Warm neutral scale */
   --bg: #f6f5f1;
@@ -111,14 +111,10 @@ h2 { font-family: var(--font-display); font-weight: 440; font-size: clamp(1.3rem
 h3 { font-family: var(--font-ui); font-weight: 680; font-size: 1rem; letter-spacing: -0.01em; margin: 0 0 .3em; }
 p { margin: 0 0 .7em; }
 
-/* Plain content links get a quiet animated underline. */
-a { color: var(--ink); text-decoration: none; }
-a:not(.btn):not(.side-link):not(.tile) {
-  background-image: linear-gradient(var(--accent), var(--accent));
-  background-size: 0% 1.5px; background-position: 0 100%; background-repeat: no-repeat;
-  padding-bottom: 1px; transition: background-size .4s var(--ease); color: var(--accent);
-}
-a:not(.btn):not(.side-link):not(.tile):hover { background-size: 100% 1.5px; }
+/* Plain content links: quiet, underline only on hover. */
+a { color: var(--accent); text-decoration: none; text-underline-offset: 3px; }
+a:not(.btn):not(.side-link):not(.tile):hover { text-decoration: underline; }
+.topnav a:hover, .lp-links a:hover { text-decoration: none; }
 
 .eyebrow { text-transform: uppercase; letter-spacing: .2em; font-size: .68rem; font-weight: 700; color: var(--ink-3); }
 .muted { color: var(--ink-2); }
@@ -173,7 +169,7 @@ select { appearance: none; padding-right: 38px;
 }
 .brand { display: flex; align-items: baseline; gap: 9px; text-decoration: none; color: var(--ink); }
 .brand .name { font-family: var(--font-display); font-weight: 460; font-size: 1.3rem; letter-spacing: -.02em; }
-.brand .ml-sub { font-family: var(--font-ml); font-size: .82rem; color: var(--ink-3); font-weight: 400; }
+.brand .ml-sub { font-family: var(--font-ml); font-size: 1.05rem; color: var(--ink-2); font-weight: 400; line-height: 1; }
 .topnav { display: flex; gap: 26px; margin-left: auto; align-items: baseline; }
 .topnav a {
   position: relative; text-decoration: none; color: var(--ink-3);

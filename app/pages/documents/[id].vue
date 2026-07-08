@@ -11,6 +11,7 @@ import {
   type LifeEvent,
 } from "~/lib/model";
 import { DOCUMENT_TYPE_MAP } from "~/data/templates.india";
+import { docRemark } from "~/lib/remarks";
 import { useToast } from "~/composables/useToast";
 
 const route = useRoute();
@@ -58,6 +59,7 @@ watchEffect(async () => {
 });
 
 const type = computed(() => (doc.value ? DOCUMENT_TYPE_MAP[doc.value.typeKey] : undefined));
+const remark = computed(() => (doc.value ? docRemark(doc.value.typeKey, type.value?.category) : ""));
 const maskedNumber = computed(() => {
   const n = doc.value?.number;
   if (!n) return null;
@@ -103,6 +105,7 @@ async function remove() {
       <div>
         <p class="marker" style="margin-bottom:10px">{{ type?.label }}</p>
         <h1 style="margin:0;max-width:16ch">{{ doc.title }}</h1>
+        <p v-if="remark" class="muted" style="margin:10px 0 0;font-family:var(--font-display);font-style:italic;font-size:1.05rem;max-width:40ch">“{{ remark }}”</p>
       </div>
       <div v-reveal="{ delay: 0.05 }"><ExpiryBadge :doc="doc" /></div>
     </div>
@@ -133,7 +136,7 @@ async function remove() {
             class="name" style="font-family:var(--font-display);font-weight:440;font-size:1.1rem;justify-self:end">{{ c.name }}</component>
         </div>
       </div>
-      <p v-else class="muted" style="margin:0 0 16px">Nothing linked yet — connect it to a life event below.</p>
+      <p v-else class="muted" style="margin:0 0 16px">Nothing linked yet, connect it to a life event below.</p>
 
       <div class="row" style="margin-top:18px">
         <select v-model="linkEventId" aria-label="Link to a life event" style="flex:1;min-width:200px;max-width:360px">

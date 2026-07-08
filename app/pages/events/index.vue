@@ -4,11 +4,12 @@ import { db } from "~/lib/db";
 import { useLiveQuery } from "~/composables/useLiveQuery";
 import { LIFE_EVENT_TEMPLATES } from "~/data/templates.india";
 import { createEventFromTemplate } from "~/lib/repo";
+import { eventVisual } from "~/lib/eventVisuals";
+import { catColor, catSoft } from "~/lib/categories";
 import type { LifeEvent } from "~/lib/model";
 
 const router = useRouter();
 const events = useLiveQuery<LifeEvent[]>(() => db.events.toArray(), []);
-const pad = (n: number) => String(n + 1).padStart(2, "0");
 
 async function start(key: string) {
   const ev = await createEventFromTemplate(key);
@@ -18,36 +19,41 @@ async function start(key: string) {
 
 <template>
   <div>
-    <p class="marker" v-reveal="0" style="margin-bottom:12px">Life events</p>
-    <h1 v-reveal="{ delay: 0.03 }" style="max-width:15ch;margin-bottom:16px">Not folders — moments.</h1>
-    <p v-reveal="{ delay: 0.06 }" class="muted" style="max-width:48ch;font-size:1.05rem">
-      Tell Almirah what you're doing. It shows the documents usually needed, links the
-      ones you already have, and reveals what's missing.
-    </p>
+    <div class="ev-head">
+      <div>
+        <p class="marker" v-reveal="0" style="margin-bottom:12px">Life events</p>
+        <h1 v-reveal="{ delay: 0.03 }" style="max-width:14ch;margin-bottom:16px">Not folders. Moments.</h1>
+        <p v-reveal="{ delay: 0.06 }" class="muted" style="max-width:44ch;font-size:1.05rem">
+          Tell Almirah what you're doing. It shows the documents usually needed, links the
+          ones you already have, and reveals what's missing.
+        </p>
+      </div>
+      <div v-reveal="{ delay: 0.1 }" class="ev-head-illo"><EventsIllustration /></div>
+    </div>
 
-    <section v-if="events.length" style="margin-top:52px" v-reveal="0">
-      <p class="marker" style="margin-bottom:16px"><b>01</b> In progress</p>
-      <div class="index">
-        <NuxtLink v-for="(e, i) in events" :key="e.id" :to="`/events/${e.id}`" class="index-row">
-          <span class="num">{{ pad(i) }}</span>
-          <span class="name">{{ e.title }}</span>
-          <span class="cat">{{ e.status }}</span>
-          <span class="muted" aria-hidden="true">→</span>
+    <section v-if="events.length" style="margin-top:48px" v-reveal="0">
+      <p class="marker" style="margin-bottom:18px"><b>01</b> In progress</p>
+      <div class="ev-grid">
+        <NuxtLink v-for="e in events" :key="e.id" :to="`/events/${e.id}`" class="ev-card"
+          :style="{ '--c': catColor(eventVisual(e.templateKey).cat), '--cs': catSoft(eventVisual(e.templateKey).cat) }">
+          <span class="ev-ic"><component :is="eventVisual(e.templateKey).icon" :size="24" :stroke-width="1.8" /></span>
+          <span class="ev-h">{{ e.title }}</span>
+          <span class="ev-go">Continue <span aria-hidden="true">→</span></span>
         </NuxtLink>
       </div>
     </section>
 
-    <section style="margin-top:52px" v-reveal="0">
-      <p class="marker" style="margin-bottom:16px"><b>{{ events.length ? "02" : "01" }}</b> Start something</p>
-      <div class="index">
-        <button v-for="t in LIFE_EVENT_TEMPLATES" :key="t.key" class="index-row ev-start" @click="start(t.key)">
-          <span class="num" aria-hidden="true">+</span>
-          <span>
-            <span class="name" style="display:block">{{ t.label }}</span>
-            <span class="muted" style="font-size:.9rem">{{ t.description }}</span>
-          </span>
-          <span></span>
-          <span class="muted" aria-hidden="true">→</span>
+    <section style="margin-top:48px" v-reveal="0">
+      <p class="marker" style="margin-bottom:18px"><b>{{ events.length ? "02" : "01" }}</b> Start something</p>
+      <div class="ev-grid">
+        <button v-for="(t, i) in LIFE_EVENT_TEMPLATES" :key="t.key" class="ev-card"
+          v-reveal="{ delay: 0.05 + i * 0.04 }"
+          :style="{ '--c': catColor(eventVisual(t.key).cat), '--cs': catSoft(eventVisual(t.key).cat) }"
+          @click="start(t.key)">
+          <span class="ev-ic"><component :is="eventVisual(t.key).icon" :size="24" :stroke-width="1.8" /></span>
+          <span class="ev-h">{{ t.label }}</span>
+          <span class="ev-p">{{ t.description }}</span>
+          <span class="ev-go">Start <span aria-hidden="true">→</span></span>
         </button>
       </div>
     </section>
@@ -55,6 +61,25 @@ async function start(key: string) {
 </template>
 
 <style scoped>
-.ev-start { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; align-items: start; }
-.ev-start:hover { border-color: var(--line); }
+.ev-head { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+.ev-head-illo { flex: 0 0 auto; }
+@media (max-width: 820px) { .ev-head-illo { display: none; } }
+
+.ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.ev-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  text-align: left; text-decoration: none; color: inherit; cursor: pointer;
+  padding: 22px; border-radius: 18px; border: 1px solid var(--line-2);
+  background: var(--surface); position: relative; overflow: hidden;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s var(--ease);
+}
+.ev-card::before { content: ""; position: absolute; inset: 0; background: var(--cs); opacity: 0; transition: opacity .25s var(--ease); }
+.ev-card > * { position: relative; z-index: 1; }
+.ev-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); border-color: var(--c); }
+.ev-card:hover::before { opacity: .5; }
+.ev-ic { width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; background: var(--cs); color: var(--c); margin-bottom: 6px; }
+.ev-h { font-family: var(--font-display); font-weight: 480; font-size: 1.25rem; letter-spacing: -.02em; }
+.ev-p { color: var(--ink-2); font-size: .92rem; line-height: 1.5; }
+.ev-status { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--c); font-weight: 700; }
+.ev-go { margin-top: 6px; font-weight: 650; font-size: .9rem; color: var(--c); }
 </style>

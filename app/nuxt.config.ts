@@ -13,8 +13,8 @@ export default defineNuxtConfig({
     // Self-hosted fonts (offline-first, no CDN). Latin + Malayalam.
     "@fontsource-variable/manrope",
     "@fontsource-variable/fraunces",
-    "@fontsource/noto-sans-malayalam/400.css",
-    "@fontsource/noto-sans-malayalam/600.css",
+    "@fontsource/manjari/malayalam-400.css",
+    "@fontsource/manjari/malayalam-700.css",
     "~/assets/css/main.css",
   ],
 

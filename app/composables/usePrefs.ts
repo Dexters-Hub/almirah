@@ -8,6 +8,7 @@ export interface Prefs {
   manageFor: "self" | "family" | "parents";
   focus: "renewals" | "family" | "property" | "all";
   accent: "forest" | "ink" | "clay" | "indigo";
+  allowPinLookup: boolean;
 }
 
 const KEY = "almirah:prefs";
@@ -17,6 +18,7 @@ const defaults: Prefs = {
   manageFor: "family",
   focus: "all",
   accent: "forest",
+  allowPinLookup: true,
 };
 
 function load(): Prefs {

@@ -4,6 +4,9 @@ import { useRouter } from "vue-router";
 import { DOCUMENT_TYPES, DOCUMENT_TYPE_MAP } from "~/data/templates.india";
 import { addDocument, suggestExpiry, saveFile } from "~/lib/repo";
 import { useToast } from "~/composables/useToast";
+import { usePrefs } from "~/composables/usePrefs";
+
+const { prefs } = usePrefs();
 
 const router = useRouter();
 const { toast } = useToast();
@@ -105,20 +108,20 @@ async function save() {
         </div>
         <div style="flex:1;min-width:170px">
           <label for="expiry">Expires on
-            <span class="hint" v-if="selectedType?.expires">auto-filled — adjust if needed</span>
+            <span class="hint" v-if="selectedType?.expires">auto-filled, adjust if needed</span>
           </label>
           <input id="expiry" v-model="expiryDate" type="date" :disabled="selectedType && !selectedType.expires" />
         </div>
       </div>
 
       <div>
-        <label for="num">Document number <span class="hint">optional — stored on-device, shown masked</span></label>
+        <label for="num">Document number <span class="hint">optional, stored on-device, shown masked</span></label>
         <input id="num" v-model="number" inputmode="text" autocomplete="off" />
       </div>
 
-      <div>
+      <div v-if="prefs.allowPinLookup">
         <label for="pin">Issued-at PIN code
-          <span class="hint">optional · looks up district & state online (only the PIN — nothing personal)</span>
+          <span class="hint">optional · looks up district & state online (only the PIN, nothing personal)</span>
         </label>
         <div class="row" style="align-items:center">
           <input id="pin" v-model="pin" inputmode="numeric" maxlength="6" placeholder="e.g. 695001"
@@ -130,7 +133,7 @@ async function save() {
       </div>
 
       <div>
-        <label>Attach a scan or photo <span class="hint">optional — never leaves this device</span></label>
+        <label>Attach a scan or photo <span class="hint">optional, never leaves this device</span></label>
         <DropZone v-model="attachment" />
       </div>
 

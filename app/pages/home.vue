@@ -14,10 +14,10 @@ const greeting = computed(() => {
   return prefs.name ? `${g}, ${prefs.name}` : g;
 });
 const lead = computed(() => ({
-  renewals: "Your renewals, front and centre — nothing lapses on your watch.",
+  renewals: "Your renewals, front and centre, nothing lapses on your watch.",
   family: "Your family's papers and the moments that need them, in one calm place.",
-  property: "Deeds, vehicles and tax — the whole paper trail, connected.",
-  all: "A quiet, private record of everything — what it's for, when it lapses, how it connects.",
+  property: "Deeds, vehicles and tax, the whole paper trail, connected.",
+  all: "A quiet, private record of everything, what it's for, when it lapses, how it connects.",
 }[prefs.focus]));
 
 const docs = useLiveQuery<Document[]>(() => db.documents.toArray(), []);
@@ -39,7 +39,7 @@ onMounted(async () => {
 
 <template>
   <div>
-    <!-- Hero — personalised -->
+    <!-- Hero, personalised -->
     <p class="marker" v-reveal="0" style="margin-bottom:12px">{{ greeting }}</p>
     <h1 v-reveal="{ delay: 0.04 }" style="max-width:16ch;margin-bottom:20px">
       Everything important, and how it holds together.
@@ -49,7 +49,7 @@ onMounted(async () => {
     </p>
 
     <template v-if="hasDocs">
-      <!-- 01 — Renewals (their own thing) -->
+      <!-- 01, Renewals (their own thing) -->
       <section style="margin-top:60px">
         <div class="spread" v-reveal="0" style="margin-bottom:20px">
           <p class="marker"><b>01</b> Renewals</p>
@@ -58,13 +58,13 @@ onMounted(async () => {
         <RenewalsList />
       </section>
 
-      <!-- 02 — Timeline (events only) -->
+      <!-- 02, Timeline (events only) -->
       <section style="margin-top:60px">
         <p class="marker" v-reveal="0" style="margin-bottom:24px"><b>02</b> Life events</p>
         <VerticalTimeline />
       </section>
 
-      <!-- 03 — The web -->
+      <!-- 03, The web -->
       <section style="margin-top:60px">
         <div class="spread" v-reveal="0" style="margin-bottom:20px">
           <p class="marker"><b>03</b> The web of your life</p>

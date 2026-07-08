@@ -37,7 +37,7 @@ onMounted(async () => {
     <div v-else-if="ready" class="empty card card-lg" v-reveal="1">
       <div class="art" aria-hidden="true">🕸️</div>
       <h2>Nothing connected yet</h2>
-      <p class="muted">Add a few documents and link them to a life event — the web builds itself.</p>
+      <p class="muted">Add a few documents and link them to a life event, the web builds itself.</p>
       <NuxtLink class="btn primary" to="/events">Start a life event</NuxtLink>
     </div>
   </div>

@@ -1,30 +1,26 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import { useRouter } from "vue-router";
-import { usePrefs, ACCENTS } from "~/composables/usePrefs";
+import { usePrefs } from "~/composables/usePrefs";
 import { db } from "~/lib/db";
-import { useToast } from "~/composables/useToast";
 
 const { prefs, save } = usePrefs();
 const router = useRouter();
-const { toast } = useToast();
-const name = ref(prefs.name);
 
-const focusOpts = [
-  { k: "renewals", label: "Never miss a renewal" },
-  { k: "family", label: "Family & life events" },
-  { k: "property", label: "Property & assets" },
-  { k: "all", label: "A bit of everything" },
+const integrations = [
+  { key: "pin", name: "PIN-code lookup", by: "postalpincode.in", status: "active",
+    desc: "Resolve an Indian PIN code to its district and state while adding a document. The only feature that touches the network, and it only ever sends a PIN." },
+  { key: "ics", name: "Calendar export (.ics)", by: "Local", status: "soon",
+    desc: "Export any renewal as a calendar event you can add to Google, Apple or Outlook. Generated on-device." },
+  { key: "gcal", name: "Google Calendar sync", by: "Google", status: "soon",
+    desc: "Two-way sync of renewal reminders. Opt-in, scoped to a single calendar." },
+  { key: "digilocker", name: "DigiLocker import", by: "Govt. of India", status: "soon",
+    desc: "Pull issued documents straight from your DigiLocker account." },
 ];
 
-// Live-apply the accent the moment you tap a swatch.
-function setAccent(a: string) { save({ accent: a as any }); }
-function setFocus(f: string) { save({ focus: f as any }); }
-function saveName() { save({ name: name.value.trim() }); toast("Saved"); }
-
+function togglePin() { save({ allowPinLookup: !prefs.allowPinLookup }); }
 function redoSetup() { save({ onboarded: false }); router.push("/welcome"); }
 async function eraseAll() {
-  if (!confirm("Erase everything on this device — documents, events, links, files? This cannot be undone.")) return;
+  if (!confirm("Erase everything on this device: documents, events, links, files? This cannot be undone.")) return;
   await db.delete();
   localStorage.removeItem("almirah:prefs");
   location.href = "/";
@@ -34,47 +30,48 @@ async function eraseAll() {
 <template>
   <div>
     <p class="marker" v-reveal="0" style="margin-bottom:10px">Settings</p>
-    <h1 v-reveal="{ delay: 0.03 }" style="margin:0 0 40px">Make it yours.</h1>
+    <h1 v-reveal="{ delay: 0.03 }" style="margin:0 0 40px">Integrations & data.</h1>
 
-    <section v-reveal="{ delay: 0.05 }" style="margin-bottom:44px">
-      <p class="marker" style="margin-bottom:16px"><b>01</b> Accent</p>
-      <div class="row" style="gap:12px">
-        <button v-for="a in ACCENTS" :key="a.key" class="sw" :class="{ sel: prefs.accent === a.key }" @click="setAccent(a.key)">
-          <span class="dot" :style="{ background: a.swatch }"></span>{{ a.label }}
-        </button>
+    <section v-reveal="{ delay: 0.05 }" style="margin-bottom:48px">
+      <p class="marker" style="margin-bottom:18px"><b>01</b> Integrations</p>
+      <div class="stack">
+        <div v-for="ig in integrations" :key="ig.key" class="ig">
+          <div class="grow">
+            <div class="row" style="gap:10px">
+              <strong class="ig-name">{{ ig.name }}</strong>
+              <span class="badge" :class="ig.status === 'active' ? 'ok' : 'neutral'">
+                <span class="dot"></span>{{ ig.status === "active" ? "Active" : "Planned" }}
+              </span>
+            </div>
+            <p class="muted" style="margin:6px 0 0;font-size:.9rem;max-width:60ch">{{ ig.desc }}</p>
+            <span class="faint" style="font-size:.78rem">via {{ ig.by }}</span>
+          </div>
+          <button v-if="ig.key === 'pin'" class="toggle" :class="{ on: prefs.allowPinLookup }"
+            role="switch" :aria-checked="prefs.allowPinLookup" @click="togglePin"><span /></button>
+        </div>
       </div>
     </section>
 
-    <section v-reveal="{ delay: 0.07 }" style="margin-bottom:44px;max-width:420px">
-      <p class="marker" style="margin-bottom:16px"><b>02</b> Your name</p>
-      <div class="row">
-        <input v-model="name" placeholder="Your name" style="flex:1" @keydown.enter="saveName" />
-        <button class="btn sm" @click="saveName">Save</button>
-      </div>
-    </section>
-
-    <section v-reveal="{ delay: 0.09 }" style="margin-bottom:44px">
-      <p class="marker" style="margin-bottom:16px"><b>03</b> What your home leads with</p>
-      <div class="row" style="gap:10px">
-        <button v-for="f in focusOpts" :key="f.k" class="chip" :class="{ sel: prefs.focus === f.k }" @click="setFocus(f.k)">{{ f.label }}</button>
-      </div>
-    </section>
-
-    <section v-reveal="{ delay: 0.11 }" style="border-top:1px solid var(--line);padding-top:24px">
-      <p class="marker" style="margin-bottom:16px"><b>04</b> Data</p>
+    <section v-reveal="{ delay: 0.09 }" style="border-top:1px solid var(--line);padding-top:26px">
+      <p class="marker" style="margin-bottom:18px"><b>02</b> Your data</p>
       <div class="row" style="gap:12px">
         <button class="btn ghost sm" @click="redoSetup">Re-run setup</button>
         <button class="btn ghost sm" style="color:var(--danger);border-color:var(--danger)" @click="eraseAll">Erase all data</button>
       </div>
-      <p class="muted" style="margin-top:12px;font-size:.86rem;max-width:52ch">Everything lives only on this device. Erasing removes every document, event and file for good — there's no cloud copy to restore from.</p>
+      <p class="muted" style="margin-top:14px;font-size:.88rem;max-width:56ch">
+        Change your name, accent and focus anytime by re-running setup. Everything lives only on
+        this device. Erasing removes every document, event and file for good. There is no cloud
+        copy to restore from.
+      </p>
     </section>
   </div>
 </template>
 
 <style scoped>
-.sw { display: inline-flex; align-items: center; gap: 10px; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); cursor: pointer; font-weight: 640; transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
-.sw .dot { width: 16px; height: 16px; border-radius: 50%; }
-.sw.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.chip { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); cursor: pointer; font-weight: 620; font-size: .9rem; transition: border-color .2s var(--ease), background .2s var(--ease); }
-.chip.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.ig { display: flex; align-items: flex-start; gap: 16px; padding: 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.ig-name { font-family: var(--font-display); font-weight: 460; font-size: 1.15rem; }
+.toggle { flex: 0 0 auto; width: 46px; height: 28px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel); position: relative; cursor: pointer; padding: 0; transition: background .2s var(--ease), border-color .2s var(--ease); }
+.toggle span { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink-3); transition: transform .22s var(--ease), background .2s var(--ease); }
+.toggle.on { background: var(--accent-soft); border-color: var(--accent); }
+.toggle.on span { transform: translateX(18px); background: var(--accent); }
 </style>

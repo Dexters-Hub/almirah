@@ -6,7 +6,7 @@ definePageMeta({ layout: false });
 const OWNER = "almirah-app";
 const NAME = "almirah";
 const REPO = `https://github.com/${OWNER}/${NAME}`;
-const PH = "https://www.producthunt.com/posts/almirah";
+const DEX = "https://github.com/Dexters-Hub";
 
 // Live GitHub star count (public API, no auth). Shows a dash until the repo exists.
 const stars = ref<number | null>(null);
@@ -63,6 +63,10 @@ const faqs = [
     </header>
 
     <section class="lp-hero">
+      <div class="lp-deco" aria-hidden="true">
+        <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+        <span class="doc-card d1"></span><span class="doc-card d2"></span><span class="doc-card d3"></span>
+      </div>
       <h1 v-reveal="0">Every document that matters.<br /><em>And the story that connects them.</em></h1>
       <p class="lp-sub" v-reveal="{ delay: 0.08 }">
         Almirah is a calm, private home for your family's important papers: passports, property,
@@ -73,11 +77,6 @@ const faqs = [
         <NuxtLink to="/home" class="btn primary">Open Almirah →</NuxtLink>
         <a :href="REPO" target="_blank" rel="noopener" class="btn ghost">★ Star on GitHub</a>
       </div>
-      <a :href="PH" target="_blank" rel="noopener" class="ph-badge" v-reveal="{ delay: 0.18 }">
-        <span class="ph-cat">P</span>
-        <span class="ph-txt"><b>PRODUCT HUNT</b><span>Launching soon, follow along</span></span>
-      </a>
-
       <div class="lp-demo" v-appear>
         <div class="lp-demo-bar"><span></span><span></span><span></span></div>
         <button class="lp-play" aria-label="Watch the tour"><span class="tri" aria-hidden="true"></span><span>Watch the 90 second tour</span></button>
@@ -139,7 +138,7 @@ const faqs = [
           <div><h4>Open source</h4><a :href="REPO" target="_blank" rel="noopener">GitHub</a><a :href="`${REPO}/blob/main/README.md`" target="_blank" rel="noopener">Docs</a><a :href="`${REPO}/blob/main/LICENSE`" target="_blank" rel="noopener">MIT licence</a></div>
         </div>
       </div>
-      <div class="lp-foot-bar"><span>© 2026 Almirah · MIT</span><span>India first · made with care in Kerala</span></div>
+      <div class="lp-foot-bar"><span>© 2026 Almirah · MIT</span><span>Developed by <a :href="DEX" target="_blank" rel="noopener" style="color:var(--ink-2);font-weight:600">Dexters-Hub</a></span></div>
     </footer>
   </div>
 </template>
@@ -150,7 +149,7 @@ const faqs = [
 .lp-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 15px var(--pad); backdrop-filter: blur(12px); background: color-mix(in srgb, var(--bg) 72%, transparent); border-bottom: 1px solid var(--line); }
 .lp-nav .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); }
 .lp-nav .brand .name { font-family: var(--font-display); font-weight: 460; font-size: 1.3rem; letter-spacing: -.02em; }
-.lp-nav .brand .ml-sub { font-family: var(--font-ml); font-size: .8rem; color: var(--ink-3); }
+.lp-nav .brand .ml-sub { font-family: var(--font-ml); font-size: 1.08rem; color: var(--ink-2); line-height: 1; }
 .lp-links { display: flex; align-items: center; gap: 22px; }
 .lp-links a { text-decoration: none; color: var(--ink-2); font-size: .9rem; font-weight: 600; display: inline-flex; align-items: center; }
 .lp-links a:hover { color: var(--ink); }
@@ -159,21 +158,37 @@ const faqs = [
 @media (prefers-color-scheme: dark) { .lp-cta { color: #0f1712 !important; } }
 @media (max-width: 640px) { .lp-links a:not(.lp-cta):not(.gh) { display: none; } }
 
-.lp-hero { text-align: center; padding: clamp(52px,8vw,116px) var(--pad) clamp(40px,6vw,72px);
+.lp-hero { position: relative; overflow: hidden; text-align: center; padding: clamp(52px,8vw,116px) var(--pad) clamp(40px,6vw,72px);
   background: radial-gradient(58% 55% at 12% -5%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
     radial-gradient(52% 48% at 92% 0%, color-mix(in srgb, var(--cat-vehicle) 20%, transparent), transparent 65%),
     radial-gradient(70% 60% at 50% 125%, color-mix(in srgb, var(--cat-identity) 14%, transparent), transparent 60%), var(--bg); }
+.lp-hero > * { position: relative; z-index: 1; }
+.lp-deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.lp-deco .orb { position: absolute; border-radius: 50%; filter: blur(46px); opacity: .5; }
+.lp-deco .o1 { width: 320px; height: 320px; left: -60px; top: 20px; background: color-mix(in srgb, var(--cat-identity) 55%, transparent); }
+.lp-deco .o2 { width: 280px; height: 280px; right: -40px; top: -20px; background: color-mix(in srgb, var(--cat-vehicle) 50%, transparent); }
+.lp-deco .o3 { width: 360px; height: 360px; left: 40%; bottom: -160px; background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.lp-deco .doc-card { position: absolute; width: 120px; height: 150px; border-radius: 12px; border: 1.5px solid var(--line-2); background: color-mix(in srgb, var(--surface) 70%, transparent); box-shadow: var(--shadow-2); backdrop-filter: blur(2px); }
+.lp-deco .doc-card::before { content: ""; position: absolute; left: 14px; right: 14px; top: 18px; height: 8px; border-radius: 4px; background: var(--line-2); box-shadow: 0 16px 0 var(--line), 0 32px 0 var(--line); }
+.lp-deco .d1 { left: 7%; top: 44%; transform: rotate(-13deg); animation: floaty 9s ease-in-out infinite; }
+.lp-deco .d2 { right: 8%; top: 34%; transform: rotate(11deg); animation: floaty 11s ease-in-out infinite reverse; }
+.lp-deco .d3 { right: 20%; bottom: 4%; transform: rotate(-6deg); opacity: .7; animation: floaty 13s ease-in-out infinite; }
+@keyframes floaty { 0%,100% { translate: 0 0; } 50% { translate: 0 -16px; } }
+@media (prefers-reduced-motion: reduce) { .lp-deco .doc-card { animation: none; } }
+@media (max-width: 720px) { .lp-deco .doc-card { display: none; } }
+
 .lp-hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.4rem,6vw,4.6rem); line-height: 1.02; letter-spacing: -.035em; margin: 0 auto; max-width: 16ch; }
 .lp-hero h1 em { font-style: italic; color: var(--accent); }
 .lp-sub { max-width: 56ch; margin: 24px auto 0; font-size: clamp(1rem,1.4vw,1.2rem); color: var(--ink-2); line-height: 1.6; }
 .lp-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
 .lp-actions .btn { min-height: 50px; padding: 0 24px; font-size: .98rem; }
 
-.ph-badge { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 8px 16px 8px 8px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); text-decoration: none; }
-.ph-cat { width: 32px; height: 32px; border-radius: 8px; background: #da552f; color: #fff; font-family: var(--font-display); font-weight: 700; display: grid; place-items: center; }
-.ph-txt { display: flex; flex-direction: column; text-align: left; line-height: 1.1; }
-.ph-txt b { font-size: .72rem; letter-spacing: .12em; color: var(--ink); }
-.ph-txt span { font-size: .8rem; color: var(--ink-3); }
+.ph-badge { display: inline-flex; align-items: center; gap: 11px; margin-top: 22px; padding: 7px 20px 7px 7px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); text-decoration: none; box-shadow: var(--shadow-1); transition: border-color .2s var(--ease); }
+.ph-badge:hover { border-color: var(--ink-3); }
+.ph-ico { width: 40px; height: 40px; display: block; flex: 0 0 40px; }
+.ph-txt { display: flex; flex-direction: column; text-align: left; line-height: 1.12; }
+.ph-top { font-size: .62rem; font-weight: 800; letter-spacing: .16em; color: var(--ink-3); text-transform: uppercase; }
+.ph-name { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; color: var(--ink); letter-spacing: -.01em; }
 
 .lp-demo { max-width: 940px; margin: 52px auto 0; aspect-ratio: 16/9; border-radius: 16px; border: 1px solid var(--line-2); background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 8%, var(--surface)), var(--surface)); box-shadow: var(--shadow-3); position: relative; overflow: hidden; }
 .lp-demo-bar { position: absolute; top: 0; left: 0; right: 0; height: 40px; display: flex; align-items: center; gap: 7px; padding: 0 16px; border-bottom: 1px solid var(--line); }
@@ -220,7 +235,7 @@ const faqs = [
 .lp-foot-top { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; max-width: 1080px; margin: 0 auto; }
 .lp-foot .brand { display: flex; align-items: center; gap: 9px; }
 .lp-foot .name { font-family: var(--font-display); font-weight: 460; font-size: 1.3rem; }
-.lp-foot .ml-sub { font-family: var(--font-ml); font-size: .8rem; color: var(--ink-3); }
+.lp-foot .ml-sub { font-family: var(--font-ml); font-size: 1.05rem; color: var(--ink-2); line-height: 1; }
 .lp-foot-cols { display: flex; gap: 56px; }
 .lp-foot-cols h4 { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 14px; }
 .lp-foot-cols a { display: block; text-decoration: none; color: var(--ink-2); font-size: .92rem; margin-bottom: 9px; }

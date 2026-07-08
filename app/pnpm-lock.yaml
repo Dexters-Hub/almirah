@@ -14,6 +14,9 @@ importers:
       '@fontsource-variable/manrope':
         specifier: ^5.2.8
         version: 5.2.8
+      '@fontsource/manjari':
+        specifier: ^5.2.8
+        version: 5.2.8
       '@fontsource/noto-sans-malayalam':
         specifier: ^5.2.8
         version: 5.2.8
@@ -1118,6 +1121,9 @@ packages:
 
   '@fontsource-variable/manrope@5.2.8':
     resolution: {integrity: sha512-nc9lOuCRz73UHnovDE2bwXUdghE2SEOc7Aii0qGe3CLyE03W1a7VnY5Z6euRiapiKbCkGS+eXbY3s/kvWeGeSw==}
+
+  '@fontsource/manjari@5.2.8':
+    resolution: {integrity: sha512-83MglUkkMoUW0So6IVbggIDd1mYA3QQChThuiLm7dm8f3jB9+xmRZE6PtM+pjVzgycee/tH9OPyXUFf8D2+jqw==}
 
   '@fontsource/noto-sans-malayalam@5.2.8':
     resolution: {integrity: sha512-o+M1mpCT6NoQgTkRHV8tIssisAkEJvOISOFj+cB6rxZMPSpICCR92I/hbT9FZ7lxj1hnCmUR53NTqWXORfK94Q==}
@@ -5710,6 +5716,8 @@ snapshots:
   '@fontsource-variable/fraunces@5.2.9': {}
 
   '@fontsource-variable/manrope@5.2.8': {}
+
+  '@fontsource/manjari@5.2.8': {}
 
   '@fontsource/noto-sans-malayalam@5.2.8': {}
 

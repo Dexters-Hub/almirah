@@ -25,7 +25,7 @@ const manageOpts = [
 const focusOpts = [
   { k: "renewals", h: "Never miss a renewal", p: "Passports, insurance, licences before they lapse." },
   { k: "family", h: "Family & life events", p: "Passports, admissions, the big moments." },
-  { k: "property", h: "Property & assets", p: "Deeds, vehicles, tax — the paper trail." },
+  { k: "property", h: "Property & assets", p: "Deeds, vehicles, tax, the paper trail." },
   { k: "all", h: "A bit of everything", p: "Show me the full picture." },
 ];
 
@@ -58,18 +58,18 @@ function finish() {
 
     <div class="ob-body">
       <div ref="stepEl" class="ob-step" :key="step">
-        <!-- 0 — welcome -->
+        <!-- 0, welcome -->
         <template v-if="step === 0">
           <p class="marker">Welcome</p>
           <h1>Let's set up your almirah.</h1>
-          <p class="ob-sub">Three quick questions. It shapes how your dashboard looks and what it leads with — nothing leaves your device.</p>
+          <p class="ob-sub">Three quick questions. It shapes how your dashboard looks and what it leads with, nothing leaves your device.</p>
           <label class="ob-name">
             <span class="marker" style="display:block;margin-bottom:8px">Your name <span style="text-transform:none;letter-spacing:0;color:var(--ink-3)">(optional)</span></span>
             <input v-model="draft.name" placeholder="e.g. Alwin" @keydown.enter="next" />
           </label>
         </template>
 
-        <!-- 1 — who for -->
+        <!-- 1, who for -->
         <template v-else-if="step === 1">
           <p class="marker">01</p>
           <h1>Who are you keeping documents for?</h1>
@@ -80,7 +80,7 @@ function finish() {
           </div>
         </template>
 
-        <!-- 2 — focus -->
+        <!-- 2, focus -->
         <template v-else-if="step === 2">
           <p class="marker">02</p>
           <h1>What matters most right now?</h1>
@@ -91,7 +91,7 @@ function finish() {
           </div>
         </template>
 
-        <!-- 3 — look -->
+        <!-- 3, look -->
         <template v-else>
           <p class="marker">03</p>
           <h1>Choose your look.</h1>
