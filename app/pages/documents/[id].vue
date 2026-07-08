@@ -98,66 +98,60 @@ async function remove() {
 </script>
 
 <template>
-  <div v-if="doc" class="stack-lg">
-    <div class="row" v-reveal="0" style="gap:16px">
-      <span class="medallion lg" aria-hidden="true">{{ type?.emoji }}</span>
-      <div class="grow">
-        <p class="eyebrow" style="margin-bottom:2px">{{ type?.label }}</p>
-        <h1 style="margin:0">{{ doc.title }}</h1>
+  <div v-if="doc">
+    <div class="spread" v-reveal="0" style="align-items:flex-start;gap:20px">
+      <div>
+        <p class="marker" style="margin-bottom:10px">{{ type?.label }}</p>
+        <h1 style="margin:0;max-width:16ch">{{ doc.title }}</h1>
       </div>
+      <div v-reveal="{ delay: 0.05 }"><ExpiryBadge :doc="doc" /></div>
     </div>
 
-    <div v-reveal="1"><ExpiryBadge :doc="doc" /></div>
+    <!-- Facts as a definition list, hairline-separated -->
+    <dl class="facts" v-reveal="{ delay: 0.06 }">
+      <template v-if="doc.physicalLocation"><dt>Original kept at</dt><dd>{{ doc.physicalLocation }}</dd></template>
+      <template v-if="maskedNumber"><dt>Number</dt><dd style="letter-spacing:.08em">{{ maskedNumber }}</dd></template>
+      <template v-if="doc.issueDate"><dt>Issued</dt><dd>{{ doc.issueDate }}</dd></template>
+      <template v-if="doc.expiryDate"><dt>Expires</dt><dd>{{ doc.expiryDate }}</dd></template>
+    </dl>
 
-    <div class="card card-lg stack" v-reveal="2">
-      <div class="spread" v-if="doc.physicalLocation">
-        <span class="muted">📍 Original kept at</span><strong>{{ doc.physicalLocation }}</strong>
-      </div>
-      <div class="spread" v-if="maskedNumber">
-        <span class="muted">Number</span><strong style="letter-spacing:.08em">{{ maskedNumber }}</strong>
-      </div>
-      <div class="spread" v-if="doc.issueDate"><span class="muted">Issued</span><span>{{ doc.issueDate }}</span></div>
-      <div class="spread" v-if="doc.expiryDate"><span class="muted">Expires</span><span>{{ doc.expiryDate }}</span></div>
-    </div>
-
-    <a v-if="fileUrl" :href="fileUrl" target="_blank" rel="noopener" class="tile" v-reveal="2">
+    <a v-if="fileUrl" :href="fileUrl" target="_blank" rel="noopener" v-reveal="{ delay: 0.08 }"
+      style="display:inline-flex;align-items:center;gap:12px;margin-top:24px;text-decoration:none;color:inherit">
       <span class="thumb" aria-hidden="true">
         <img v-if="fileMeta?.isImage" :src="fileUrl" alt="" />
-        <span v-else>📄</span>
+        <span v-else>·</span>
       </span>
-      <span class="grow"><span class="title">Attached copy</span><br /><span class="sub">{{ fileMeta?.name }} · tap to view</span></span>
-      <span aria-hidden="true">↗</span>
+      <span><span style="font-weight:640">Attached copy</span><br /><span class="muted" style="font-size:.85rem">{{ fileMeta?.name }} · view ↗</span></span>
     </a>
 
-    <section class="card card-lg stack" aria-labelledby="conn" v-reveal="3">
-      <div>
-        <p class="eyebrow">The web of your documents</p>
-        <h2 id="conn" style="margin:0">Connections</h2>
-        <p class="muted" style="margin:6px 0 0">Where this has been used, and what it depends on.</p>
-      </div>
-      <div v-if="connections.length" class="stack">
-        <div v-for="c in connections" :key="c.id" class="tile" style="cursor:default">
-          <span class="medallion" aria-hidden="true">🔗</span>
-          <span class="grow">
-            <span class="sub">This document {{ c.label }}</span><br />
-            <component :is="c.to ? 'NuxtLink' : 'span'" :to="c.to || undefined" class="title">{{ c.name }}</component>
-          </span>
+    <section aria-labelledby="conn" v-reveal="{ delay: 0.1 }" style="margin-top:48px">
+      <p class="marker" style="margin-bottom:16px"><b>01</b> Connections</p>
+      <div v-if="connections.length" class="index">
+        <div v-for="c in connections" :key="c.id" class="ck-row">
+          <span class="muted" style="font-size:.82rem">{{ c.label }}</span>
+          <component :is="c.to ? 'NuxtLink' : 'span'" :to="c.to || undefined"
+            class="name" style="font-family:var(--font-display);font-weight:440;font-size:1.1rem;justify-self:end">{{ c.name }}</component>
         </div>
       </div>
-      <p v-else class="muted" style="margin:0">No connections yet — link it to a life event below.</p>
+      <p v-else class="muted" style="margin:0 0 16px">Nothing linked yet — connect it to a life event below.</p>
 
-      <div class="row" style="border-top:1px solid var(--line);padding-top:14px">
-        <select v-model="linkEventId" aria-label="Link to a life event" style="flex:1;min-width:180px">
+      <div class="row" style="margin-top:18px">
+        <select v-model="linkEventId" aria-label="Link to a life event" style="flex:1;min-width:200px;max-width:360px">
           <option value="">Link to a life event…</option>
           <option v-for="e in allEvents" :key="e.id" :value="e.id">{{ e.title }}</option>
         </select>
-        <button class="primary" @click="linkToEvent" :disabled="!linkEventId">Link</button>
+        <button class="primary sm" @click="linkToEvent" :disabled="!linkEventId">Link</button>
       </div>
     </section>
 
-    <button class="link-btn" @click="remove" v-reveal="4">Delete document</button>
+    <button class="link-btn" @click="remove" v-reveal="{ delay: 0.12 }" style="margin-top:32px">Delete document</button>
   </div>
-  <div v-else class="empty card card-lg">
-    <div class="art">🤷</div><p class="muted">Document not found.</p>
-  </div>
+  <p v-else class="muted">Document not found.</p>
 </template>
+
+<style scoped>
+.facts { margin: 30px 0 0; border-top: 1px solid var(--ink); }
+.facts dt { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); padding-top: 14px; }
+.facts dd { margin: 2px 0 14px; font-size: 1.05rem; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.ck-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; padding: 14px 8px; border-bottom: 1px solid var(--line); }
+</style>

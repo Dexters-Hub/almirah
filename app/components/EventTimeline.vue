@@ -53,16 +53,8 @@ const undatedEvents = computed(() => events.value.filter((e) => !e.date));
 </script>
 
 <template>
-  <div class="card card-lg" v-reveal="1">
-    <div class="spread" style="margin-bottom:6px">
-      <div>
-        <p class="eyebrow">Your timeline</p>
-        <h2 style="margin:0">What's coming up</h2>
-      </div>
-      <NuxtLink class="btn ghost sm" to="/events">All events →</NuxtLink>
-    </div>
-
-    <div v-if="undatedEvents.length" class="row" style="margin:6px 0 14px">
+  <div>
+    <div v-if="undatedEvents.length" class="row" style="margin:0 0 14px">
       <span class="faint" style="font-size:.82rem">Planned:</span>
       <NuxtLink v-for="e in undatedEvents" :key="e.id" :to="`/events/${e.id}`" class="badge neutral" style="text-decoration:none">
         ✨ {{ e.title }}
@@ -78,7 +70,6 @@ const undatedEvents = computed(() => events.value.filter((e) => !e.date));
             <span class="tl-date">{{ format(s.date, "MMM yyyy") }}</span>
             <span class="tl-dot" aria-hidden="true" />
             <span class="tl-card">
-              <span class="em" aria-hidden="true">{{ s.emoji }}</span>
               <span class="tl-txt"><b>{{ s.title }}</b><small>{{ s.sub }}</small></span>
             </span>
           </NuxtLink>

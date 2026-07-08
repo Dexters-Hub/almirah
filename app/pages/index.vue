@@ -5,7 +5,6 @@ import { useLiveQuery } from "~/composables/useLiveQuery";
 import { expiryState, urgencyRank } from "~/lib/lifecycle";
 import { buildGraph, type GraphData } from "~/lib/graph";
 import type { Document } from "~/lib/model";
-import { DOCUMENT_TYPE_MAP } from "~/data/templates.india";
 
 const docs = useLiveQuery<Document[]>(() => db.documents.toArray(), []);
 const attention = computed(() =>
@@ -14,11 +13,7 @@ const attention = computed(() =>
     .filter((x) => x.state.status === "expired" || x.state.status === "expiring")
     .sort((a, b) => urgencyRank(a.state) - urgencyRank(b.state)),
 );
-const emoji = (d: Document) => DOCUMENT_TYPE_MAP[d.typeKey]?.emoji ?? "📄";
-const greeting = computed(() => {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-});
+const hasDocs = computed(() => docs.value.length > 0);
 
 const graph = ref<GraphData>({ nodes: [], links: [] });
 const graphReady = ref(false);
@@ -26,62 +21,52 @@ onMounted(async () => {
   graph.value = await buildGraph();
   graphReady.value = true;
 });
-const hasDocs = computed(() => docs.value.length > 0);
 </script>
 
 <template>
-  <div class="stack-lg">
-    <div v-reveal="0">
-      <p class="eyebrow">{{ greeting }}</p>
-      <h1 style="margin:0">Your almirah, at a glance</h1>
-      <p class="muted" style="margin:8px 0 0;font-size:1.05rem;max-width:52ch">
-        Everything important — and how it all connects. On your device, and nowhere else.
-      </p>
-    </div>
+  <div>
+    <!-- Hero — type is the design -->
+    <section v-reveal="0" style="max-width:18ch;margin-bottom:12px">
+      <p class="marker"><b>01</b> Your almirah</p>
+    </section>
+    <h1 v-reveal="{ delay: 0.04 }" style="max-width:16ch;margin-bottom:20px">
+      Everything important, and how it holds together.
+    </h1>
+    <p v-reveal="{ delay: 0.08 }" class="muted" style="max-width:46ch;font-size:1.1rem;margin-bottom:8px">
+      A quiet, private record of your documents — what they're for, when they lapse,
+      and every life event that leans on them. On this device, nowhere else.
+    </p>
 
-    <!-- Slim attention strip -->
-    <NuxtLink v-if="attention.length" to="/documents"
-      class="tile" v-reveal="1">
-      <span class="badge warn" style="padding:6px"><span class="dot"></span></span>
-      <span class="grow">
-        <span class="title">{{ attention.length }} {{ attention.length === 1 ? "document needs" : "documents need" }} renewing soon</span><br />
-        <span class="sub">{{ attention.slice(0, 3).map((x) => x.doc.title).join(", ") }}</span>
-      </span>
-      <ExpiryBadge :doc="attention[0].doc" />
+    <NuxtLink v-if="attention.length" to="/documents" v-reveal="{ delay: 0.12 }"
+      style="display:inline-flex;align-items:center;gap:10px;margin-top:14px;color:var(--warn);font-weight:640;text-decoration:none">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--warn);display:inline-block"></span>
+      {{ attention.length }} {{ attention.length === 1 ? "document needs" : "documents need" }} renewing soon →
     </NuxtLink>
 
-    <!-- Empty onboarding -->
-    <div v-if="!hasDocs" class="empty card card-lg" v-reveal="1">
-      <div class="art" aria-hidden="true">🗄️</div>
-      <h2>Your almirah is empty</h2>
-      <p class="muted" style="max-width:44ch;margin-inline:auto">
-        Add one document — even just a name and an expiry date — and Almirah starts
-        watching it, placing it on your timeline, and weaving it into your map.
-      </p>
-      <NuxtLink class="btn primary" to="/documents/new" style="margin-top:8px">＋ Add your first document</NuxtLink>
-    </div>
+    <template v-if="hasDocs">
+      <!-- 02 — Timeline -->
+      <section style="margin-top:64px">
+        <p class="marker" v-reveal="0" style="margin-bottom:20px"><b>02</b> Coming up</p>
+        <EventTimeline />
+      </section>
 
-    <template v-else>
-      <!-- The timeline is the spine of the app -->
-      <EventTimeline />
-
-      <!-- Live Obsidian-style graph preview -->
-      <div class="card card-lg" v-reveal="2">
-        <div class="spread" style="margin-bottom:12px">
-          <div>
-            <p class="eyebrow">The web of your life</p>
-            <h2 style="margin:0">How everything connects</h2>
-          </div>
-          <NuxtLink class="btn ghost sm" to="/map">Open full map →</NuxtLink>
+      <!-- 03 — The web -->
+      <section style="margin-top:64px">
+        <div class="spread" v-reveal="0" style="margin-bottom:20px">
+          <p class="marker"><b>03</b> The web of your life</p>
+          <NuxtLink to="/map" style="font-size:.82rem;font-weight:640;letter-spacing:.04em;text-transform:uppercase">Open full map →</NuxtLink>
         </div>
-        <div v-if="graphReady && graph.nodes.length" class="graph-shell">
-          <GraphView :data="graph" height="380px" />
+        <div v-if="graphReady && graph.nodes.length" class="graph-shell" v-reveal="{ delay: 0.05 }">
+          <GraphView :data="graph" height="440px" />
         </div>
-        <p v-else-if="graphReady" class="muted" style="margin:0">
-          Link a document to a life event and the web starts forming.
-          <NuxtLink to="/events">Start an event →</NuxtLink>
+        <p v-else-if="graphReady" class="muted">
+          Link a document to a life event and the web starts forming. <NuxtLink to="/events">Start an event →</NuxtLink>
         </p>
-      </div>
+      </section>
     </template>
+
+    <div v-else v-reveal="{ delay: 0.16 }" style="margin-top:48px">
+      <NuxtLink class="btn primary" to="/documents/new">Add your first document</NuxtLink>
+    </div>
   </div>
 </template>

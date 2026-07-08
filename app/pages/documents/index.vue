@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { db } from "~/lib/db";
 import { useLiveQuery } from "~/composables/useLiveQuery";
 import { DOCUMENT_TYPE_MAP } from "~/data/templates.india";
+import { expiryState } from "~/lib/lifecycle";
 import type { Document } from "~/lib/model";
 
 const docs = useLiveQuery<Document[]>(() => db.documents.toArray(), []);
@@ -13,43 +14,32 @@ const filtered = computed(() => {
   const list = [...docs.value].sort((a, b) => a.title.localeCompare(b.title));
   if (!term) return list;
   return list.filter((d) =>
-    (d.title + " " + (DOCUMENT_TYPE_MAP[d.typeKey]?.label ?? ""))
-      .toLowerCase()
-      .includes(term),
+    (d.title + " " + (DOCUMENT_TYPE_MAP[d.typeKey]?.label ?? "")).toLowerCase().includes(term),
   );
 });
-const emoji = (d: Document) => DOCUMENT_TYPE_MAP[d.typeKey]?.emoji ?? "📄";
+const cat = (d: Document) => DOCUMENT_TYPE_MAP[d.typeKey]?.category ?? "";
+const pad = (n: number) => String(n + 1).padStart(2, "0");
 </script>
 
 <template>
-  <div class="stack-lg">
-    <div class="spread" v-reveal="0">
-      <div>
-        <p class="eyebrow">Everything you keep</p>
-        <h1 style="margin:0">Documents</h1>
-      </div>
-      <NuxtLink class="btn primary" to="/documents/new">＋ Add</NuxtLink>
+  <div>
+    <p class="marker" v-reveal="0" style="margin-bottom:12px"><b></b>Documents</p>
+    <div class="spread" v-reveal="{ delay: 0.03 }" style="align-items:flex-end;margin-bottom:28px">
+      <h1 style="margin:0">{{ docs.length }} kept safe</h1>
+      <NuxtLink class="btn sm" to="/documents/new">Add +</NuxtLink>
     </div>
 
-    <div v-reveal="1">
-      <label for="search" class="sr-only">Search documents</label>
-      <input id="search" v-model="q" type="search" placeholder="🔍  Search your documents…" />
-    </div>
+    <input v-model="q" type="search" placeholder="Search…" v-reveal="{ delay: 0.05 }"
+      style="max-width:320px;margin-bottom:26px" aria-label="Search documents" />
 
-    <div v-if="filtered.length" class="stack">
-      <NuxtLink v-for="(d, i) in filtered" :key="d.id" :to="`/documents/${d.id}`"
-        class="tile" v-reveal="{ delay: 0.05 + i * 0.04 }">
-        <span class="medallion" aria-hidden="true">{{ emoji(d) }}</span>
-        <span class="grow">
-          <span class="title">{{ d.title }}</span><br />
-          <span class="sub">{{ DOCUMENT_TYPE_MAP[d.typeKey]?.label }}</span>
-        </span>
+    <div v-if="filtered.length" class="index" v-reveal="{ delay: 0.07 }">
+      <NuxtLink v-for="(d, i) in filtered" :key="d.id" :to="`/documents/${d.id}`" class="index-row">
+        <span class="num">{{ pad(i) }}</span>
+        <span class="name">{{ d.title }}</span>
+        <span class="cat">{{ cat(d) }}</span>
         <ExpiryBadge :doc="d" />
       </NuxtLink>
     </div>
-    <div v-else class="empty card card-lg" v-reveal="1">
-      <div class="art" aria-hidden="true">🔍</div>
-      <p class="muted">No documents match.</p>
-    </div>
+    <p v-else class="muted">No documents match “{{ q }}”.</p>
   </div>
 </template>

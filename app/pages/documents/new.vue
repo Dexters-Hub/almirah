@@ -49,17 +49,17 @@ async function save() {
 <template>
   <div class="stack-lg">
     <div v-reveal="0">
-      <p class="eyebrow">Add to your almirah</p>
-      <h1 style="margin:0">New document</h1>
+      <p class="marker" style="margin-bottom:10px">Add to your almirah</p>
+      <h1 style="margin:0 0 28px">New document</h1>
     </div>
 
-    <div class="card card-lg stack" v-reveal="1">
+    <div class="stack" v-reveal="{ delay: 0.04 }" style="max-width:560px">
       <div>
         <label for="type">What kind of document is it?</label>
         <select id="type" v-model="typeKey">
           <option value="" disabled>Choose a type…</option>
           <option v-for="t in DOCUMENT_TYPES" :key="t.key" :value="t.key">
-            {{ t.emoji }}　{{ t.label }}
+            {{ t.label }}
           </option>
         </select>
         <Transition name="hintfx">

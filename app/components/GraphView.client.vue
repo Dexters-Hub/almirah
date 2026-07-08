@@ -35,7 +35,7 @@ const hovered = ref<string | null>(null);
 let sim: Simulation<SimNode, SimLink> | null = null;
 let raf = 0;
 
-const radius = (n: SimNode) => (n.kind === "event" ? 18 : 13) + Math.sqrt(n.val) * 2.2;
+const radius = (n: SimNode) => (n.kind === "event" ? 9 : 5.5) + Math.sqrt(n.val) * 1.8;
 
 // Neighbours of the hovered node, for the trace/dim effect.
 const neighbours = computed(() => {
@@ -65,10 +65,20 @@ const linkHot = (l: SimLink) => {
 // Vue patches coordinates instead of recreating SVG elements (no flicker).
 const linkView = computed(() => {
   void frame.value;
-  return links.value.map((l, i) => ({
-    i, x1: l.source.x, y1: l.source.y, x2: l.target.x, y2: l.target.y,
-    hot: linkHot(l), dim: !!hovered.value && !linkHot(l),
-  }));
+  return links.value.map((l, i) => {
+    const s = l.source, t = l.target;
+    const dx = t.x - s.x, dy = t.y - s.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const ux = dx / d, uy = dy / d;
+    // Trim each end to the circle rim (+gap) so lines never pierce nodes.
+    const r1 = radius(s) + 3, r2 = radius(t) + 3;
+    return {
+      i,
+      x1: s.x + ux * r1, y1: s.y + uy * r1,
+      x2: t.x - ux * r2, y2: t.y - uy * r2,
+      hot: linkHot(l), dim: !!hovered.value && !linkHot(l),
+    };
+  });
 });
 const nodeView = computed(() => {
   void frame.value;
@@ -228,10 +238,9 @@ onBeforeUnmount(() => { sim?.stop(); if (raf) cancelAnimationFrame(raf); });
           :transform="`translate(${item.x} ${item.y})`"
           @pointerdown="onNodeDown($event, item.n)" @pointerup="onNodeUp($event, item.n)"
           @pointerenter="hovered = item.n.id" @pointerleave="hovered = null">
-          <circle class="halo" :r="radius(item.n) + 6" />
+          <circle class="halo" :r="radius(item.n) + 5" />
           <circle class="body" :r="radius(item.n)" />
-          <text class="emoji" :font-size="radius(item.n) * 1.05" dy="0.05em">{{ item.n.emoji }}</text>
-          <text class="label" :y="radius(item.n) + 15">{{ item.n.name }}</text>
+          <text class="label" :y="radius(item.n) + 13">{{ item.n.name }}</text>
         </g>
       </g>
     </svg>
