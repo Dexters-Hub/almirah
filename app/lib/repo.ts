@@ -3,6 +3,7 @@ import {
   id,
   nowIso,
   type Document,
+  type FileBlob,
   type LifeEvent,
   type Link,
   type LinkRoleT,
@@ -32,6 +33,21 @@ export async function addDocument(
   };
   await db.documents.add(doc);
   return doc;
+}
+
+/** Store an attached scan/photo/PDF as a blob in IndexedDB. Stays on-device. */
+export async function saveFile(file: File, encrypted = false): Promise<FileBlob> {
+  const fb: FileBlob = {
+    id: id(),
+    name: file.name,
+    mime: file.type,
+    size: file.size,
+    blob: file,
+    encrypted,
+    createdAt: nowIso(),
+  };
+  await db.files.add(fb);
+  return fb;
 }
 
 /** Create the generic typed edge from -> to. */

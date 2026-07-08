@@ -1,183 +1,275 @@
 <script setup lang="ts">
-import { ref, shallowRef, watch, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed, watch, onMounted, onBeforeUnmount, reactive } from "vue";
 import { useRouter } from "vue-router";
 import { useElementSize } from "@vueuse/core";
-import ForceGraph from "force-graph";
-import type { GraphData } from "~/lib/graph";
+import {
+  forceSimulation,
+  forceManyBody,
+  forceLink,
+  forceCenter,
+  forceCollide,
+  type Simulation,
+} from "d3-force";
+import type { GraphData, GraphNode } from "~/lib/graph";
 
 const props = withDefaults(defineProps<{ data: GraphData; height?: string }>(), {
   height: "62vh",
 });
 const router = useRouter();
 
-const root = ref<HTMLDivElement | null>(null);
-const container = ref<HTMLDivElement | null>(null);
-const { width: elW, height: elH } = useElementSize(container);
-const graph = shallowRef<any>(null);
-const hoverName = ref<string | null>(null);
-
-const hlNodes = new Set<string>();
-const hlLinks = new Set<any>();
-
-function css(name: string, fallback: string) {
-  if (typeof window === "undefined") return fallback;
-  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return v || fallback;
+interface SimNode extends GraphNode {
+  x: number; y: number; vx?: number; vy?: number; fx?: number | null; fy?: number | null;
 }
-const radius = (n: any) => 6 + Math.sqrt(n.val) * 2.8;
+interface SimLink { source: any; target: any; role: string }
 
-onMounted(() => {
-  if (!container.value) return;
-  const c = {
-    teal: css("--teal", "#0e5b4d"),
-    gold: css("--gold", "#b98a3e"),
-    ink: css("--ink", "#17150f"),
-    surface: css("--surface", "#ffffff"),
-    line: css("--line-2", "#ddd8cc"),
-  };
+const wrap = ref<HTMLDivElement | null>(null);
+const svgEl = ref<SVGSVGElement | null>(null);
+const { width: elW, height: elH } = useElementSize(wrap);
 
-  const g = ForceGraph()(container.value)
-    .graphData(props.data as any)
-    .backgroundColor("rgba(0,0,0,0)")
-    .nodeRelSize(5)
-    .d3VelocityDecay(0.26)
-    .linkColor((l: any) => (hlLinks.has(l) ? c.gold : c.line))
-    .linkWidth((l: any) => (hlLinks.has(l) ? 2.6 : 1.2))
-    // Always-on gentle flow so the web looks alive; brightens on hover.
-    .linkDirectionalParticles(2)
-    .linkDirectionalParticleSpeed(0.006)
-    .linkDirectionalParticleWidth((l: any) => (hlLinks.has(l) ? 3.2 : 1.6))
-    .linkDirectionalParticleColor((l: any) => (hlLinks.has(l) ? c.gold : c.line))
-    .onNodeHover((node: any) => {
-      setHover(node);
-      hoverName.value = node?.name ?? null;
-    })
-    .onNodeClick((node: any) => node?.route && router.push(node.route))
-    .onBackgroundClick(() => {
-      setHover(null);
-      hoverName.value = null;
-    })
-    .nodePointerAreaPaint((node: any, color: string, ctx: CanvasRenderingContext2D) => {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(node.x, node.y, radius(node) + 5, 0, 2 * Math.PI);
-      ctx.fill();
-    })
-    .nodeCanvasObject((node: any, ctx: CanvasRenderingContext2D, scale: number) => {
-      const anyHot = hlNodes.size > 0;
-      const on = hlNodes.has(node.id);
-      const r = radius(node) * (on ? 1.18 : 1);
-      ctx.globalAlpha = !anyHot || on ? 1 : 0.14;
+const nodes = ref<SimNode[]>([]);
+const links = ref<SimLink[]>([]);
+const frame = ref(0); // bumps each tick to push new positions to the DOM
+const view = reactive({ x: 0, y: 0, k: 1 });
+const hovered = ref<string | null>(null);
 
-      if (on) {
-        ctx.shadowColor = c.gold;
-        ctx.shadowBlur = 18;
-      }
-      ctx.beginPath();
-      ctx.arc(node.x, node.y, r, 0, 2 * Math.PI);
-      ctx.fillStyle = node.kind === "event" ? c.teal : c.surface;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.lineWidth = (on ? 3 : 1.6) / scale;
-      ctx.strokeStyle = on ? c.gold : node.kind === "event" ? c.teal : c.line;
-      ctx.stroke();
+let sim: Simulation<SimNode, SimLink> | null = null;
+let raf = 0;
 
-      // Emoji inside the node
-      ctx.font = `${r * 1.05}px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(node.emoji, node.x, node.y + r * 0.06);
+const radius = (n: SimNode) => (n.kind === "event" ? 18 : 13) + Math.sqrt(n.val) * 2.2;
 
-      if (scale > 0.5 || on) {
-        const fs = Math.max(12 / scale, 3.5);
-        ctx.font = `650 ${fs}px "Manrope Variable", system-ui, sans-serif`;
-        ctx.textBaseline = "top";
-        ctx.fillStyle = node.kind === "event" ? c.teal : c.ink;
-        ctx.fillText(node.name, node.x, node.y + r + 4 / scale);
-      }
-      ctx.globalAlpha = 1;
-    })
-    .onEngineStop(() => g.zoomToFit(500, 50));
-
-  // Spread the layout so nodes breathe.
-  g.d3Force("charge")?.strength(-240);
-  g.d3Force("link")?.distance(90);
-
-  graph.value = g;
-});
-
-function setHover(node: any) {
-  hlNodes.clear();
-  hlLinks.clear();
-  if (node && graph.value) {
-    hlNodes.add(node.id);
-    for (const l of graph.value.graphData().links) {
-      const s = l.source.id ?? l.source;
-      const t = l.target.id ?? l.target;
-      if (s === node.id || t === node.id) {
-        hlLinks.add(l);
-        hlNodes.add(s);
-        hlNodes.add(t);
-      }
+// Neighbours of the hovered node, for the trace/dim effect.
+const neighbours = computed(() => {
+  const set = new Set<string>();
+  if (hovered.value) {
+    set.add(hovered.value);
+    for (const l of links.value) {
+      const s = (l.source.id ?? l.source) as string;
+      const t = (l.target.id ?? l.target) as string;
+      if (s === hovered.value) set.add(t);
+      if (t === hovered.value) set.add(s);
     }
   }
-  if (container.value) container.value.style.cursor = node ? "pointer" : "grab";
+  return set;
+});
+const nodeState = (n: SimNode) => {
+  if (!hovered.value) return "";
+  return neighbours.value.has(n.id) ? (n.id === hovered.value ? "hot" : "near") : "dim";
+};
+const linkHot = (l: SimLink) => {
+  const s = (l.source.id ?? l.source) as string;
+  const t = (l.target.id ?? l.target) as string;
+  return hovered.value === s || hovered.value === t;
+};
+
+// Position views recompute every tick (via `frame`) but keep stable keys, so
+// Vue patches coordinates instead of recreating SVG elements (no flicker).
+const linkView = computed(() => {
+  void frame.value;
+  return links.value.map((l, i) => ({
+    i, x1: l.source.x, y1: l.source.y, x2: l.target.x, y2: l.target.y,
+    hot: linkHot(l), dim: !!hovered.value && !linkHot(l),
+  }));
+});
+const nodeView = computed(() => {
+  void frame.value;
+  return nodes.value.map((n) => ({ n, x: n.x, y: n.y }));
+});
+
+function build() {
+  const w = elW.value || 800;
+  const h = elH.value || 500;
+  const ns: SimNode[] = props.data.nodes.map((n, i) => ({
+    ...n,
+    x: w / 2 + Math.cos(i) * 60,
+    y: h / 2 + Math.sin(i) * 60,
+  }));
+  const byId = new Map(ns.map((n) => [n.id, n]));
+  const ls: SimLink[] = props.data.links
+    .map((l) => ({ source: byId.get(l.source), target: byId.get(l.target), role: l.role }))
+    .filter((l) => l.source && l.target);
+
+  nodes.value = ns;
+  links.value = ls;
+
+  sim?.stop();
+  sim = forceSimulation<SimNode, SimLink>(ns)
+    .force("charge", forceManyBody().strength(-420))
+    .force("link", forceLink<SimNode, SimLink>(ls).id((d: any) => d.id).distance(110).strength(0.6))
+    .force("center", forceCenter(w / 2, h / 2))
+    .force("collide", forceCollide<SimNode>().radius((d) => radius(d) + 22))
+    .alpha(1)
+    .on("tick", () => {
+      if (!raf) raf = requestAnimationFrame(() => { frame.value++; raf = 0; });
+    });
 }
 
-const zoomIn = () => graph.value?.zoom(graph.value.zoom() * 1.4, 350);
-const zoomOut = () => graph.value?.zoom(graph.value.zoom() * 0.7, 350);
-const fit = () => graph.value?.zoomToFit(500, 50);
-const shuffle = () => graph.value?.d3ReheatSimulation();
-
+onMounted(build);
+watch(() => props.data, build, { deep: false });
 watch([elW, elH], ([w, h]) => {
-  if (graph.value && w && h) graph.value.width(w).height(h);
+  if (sim && w && h) {
+    sim.force("center", forceCenter(w / 2, h / 2));
+    sim.alpha(0.4).restart();
+  }
 });
-watch(
-  () => props.data,
-  (d) => {
-    if (graph.value) {
-      graph.value.graphData(d as any);
-      setTimeout(() => graph.value?.zoomToFit(500, 50), 350);
-    }
-  },
-);
-onBeforeUnmount(() => graph.value?._destructor?.());
+
+// ---- pan / zoom (manual, crisp, no extra deps) ----
+function onWheel(e: WheelEvent) {
+  e.preventDefault();
+  const rect = svgEl.value!.getBoundingClientRect();
+  const sx = e.clientX - rect.left;
+  const sy = e.clientY - rect.top;
+  const factor = e.deltaY < 0 ? 1.12 : 0.89;
+  const k = Math.min(3, Math.max(0.25, view.k * factor));
+  // keep the point under the cursor fixed
+  view.x = sx - ((sx - view.x) * k) / view.k;
+  view.y = sy - ((sy - view.y) * k) / view.k;
+  view.k = k;
+}
+
+let panning = false;
+let panStart = { x: 0, y: 0, vx: 0, vy: 0 };
+function onBgDown(e: PointerEvent) {
+  panning = true;
+  panStart = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+  (e.target as Element).setPointerCapture?.(e.pointerId);
+}
+function onBgMove(e: PointerEvent) {
+  if (!panning) return;
+  view.x = panStart.vx + (e.clientX - panStart.x);
+  view.y = panStart.vy + (e.clientY - panStart.y);
+}
+function onBgUp() { panning = false; }
+
+// ---- node drag ----
+let drag: { node: SimNode; moved: boolean; sx: number; sy: number } | null = null;
+function toGraph(clientX: number, clientY: number) {
+  const rect = svgEl.value!.getBoundingClientRect();
+  return {
+    gx: (clientX - rect.left - view.x) / view.k,
+    gy: (clientY - rect.top - view.y) / view.k,
+  };
+}
+function onNodeDown(e: PointerEvent, n: SimNode) {
+  e.stopPropagation();
+  drag = { node: n, moved: false, sx: e.clientX, sy: e.clientY };
+  sim?.alphaTarget(0.3).restart();
+  window.addEventListener("pointermove", onNodeMove);
+  window.addEventListener("pointerup", onNodeUp);
+}
+function onNodeMove(e: PointerEvent) {
+  if (!drag) return;
+  if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 4) drag.moved = true;
+  const { gx, gy } = toGraph(e.clientX, e.clientY);
+  drag.node.fx = gx;
+  drag.node.fy = gy;
+}
+function onNodeUp(e: PointerEvent, n?: SimNode) {
+  window.removeEventListener("pointermove", onNodeMove);
+  window.removeEventListener("pointerup", onNodeUp);
+  sim?.alphaTarget(0);
+  const d = drag;
+  drag = null;
+  if (d) {
+    d.node.fx = null;
+    d.node.fy = null;
+    if (!d.moved && d.node.route) router.push(d.node.route); // a click, not a drag
+  }
+  void e; void n;
+}
+
+const zoomBy = (f: number) => {
+  const cx = (elW.value || 0) / 2, cy = (elH.value || 0) / 2;
+  const k = Math.min(3, Math.max(0.25, view.k * f));
+  view.x = cx - ((cx - view.x) * k) / view.k;
+  view.y = cy - ((cy - view.y) * k) / view.k;
+  view.k = k;
+};
+function fit() {
+  if (!nodes.value.length) return;
+  const xs = nodes.value.map((n) => n.x), ys = nodes.value.map((n) => n.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const pad = 70;
+  const w = elW.value || 800, h = elH.value || 500;
+  const k = Math.min(3, Math.max(0.3, Math.min(w / (maxX - minX + pad), h / (maxY - minY + pad))));
+  view.k = k;
+  view.x = w / 2 - ((minX + maxX) / 2) * k;
+  view.y = h / 2 - ((minY + maxY) / 2) * k;
+}
+const shuffle = () => sim?.alpha(1).restart();
+
+// once things settle, gently fit
+let settle = 0;
+watch(frame, () => {
+  if (settle < 60) { settle++; if (settle === 60) fit(); }
+});
+
+onBeforeUnmount(() => { sim?.stop(); if (raf) cancelAnimationFrame(raf); });
 </script>
 
 <template>
-  <div ref="root" class="graph-root" :style="{ height }">
-    <div ref="container" class="graph-canvas" role="img"
-      aria-label="Interactive graph of your documents and the life events that use them" />
+  <div ref="wrap" class="graph-root" :style="{ height }">
+    <svg ref="svgEl" class="graph-svg" @wheel="onWheel"
+      @pointerdown="onBgDown" @pointermove="onBgMove" @pointerup="onBgUp" @pointerleave="onBgUp"
+      :class="{ panning }">
+      <g :transform="`translate(${view.x} ${view.y}) scale(${view.k})`">
+        <!-- edges -->
+        <line v-for="l in linkView" :key="'l' + l.i"
+          class="edge" :class="{ hot: l.hot, dim: l.dim }"
+          :x1="l.x1" :y1="l.y1" :x2="l.x2" :y2="l.y2" />
+        <!-- nodes -->
+        <g v-for="item in nodeView" :key="item.n.id" class="node" :class="[item.n.kind, nodeState(item.n)]"
+          :transform="`translate(${item.x} ${item.y})`"
+          @pointerdown="onNodeDown($event, item.n)" @pointerup="onNodeUp($event, item.n)"
+          @pointerenter="hovered = item.n.id" @pointerleave="hovered = null">
+          <circle class="halo" :r="radius(item.n) + 6" />
+          <circle class="body" :r="radius(item.n)" />
+          <text class="emoji" :font-size="radius(item.n) * 1.05" dy="0.05em">{{ item.n.emoji }}</text>
+          <text class="label" :y="radius(item.n) + 15">{{ item.n.name }}</text>
+        </g>
+      </g>
+    </svg>
+
     <div class="graph-controls">
-      <button aria-label="Zoom in" @click="zoomIn">＋</button>
-      <button aria-label="Zoom out" @click="zoomOut">−</button>
+      <button aria-label="Zoom in" @click="zoomBy(1.25)">＋</button>
+      <button aria-label="Zoom out" @click="zoomBy(0.8)">−</button>
       <button aria-label="Fit to view" @click="fit">⤢</button>
-      <button aria-label="Reshuffle layout" @click="shuffle">↻</button>
+      <button aria-label="Reshuffle" @click="shuffle">↻</button>
     </div>
     <div class="graph-hint">
-      <span v-if="hoverName" class="ml-name"><b>{{ hoverName }}</b> · click to open</span>
-      <span v-else>Drag nodes · scroll to zoom · hover to trace</span>
+      <template v-if="hovered">
+        <b>{{ nodes.find((n) => n.id === hovered)?.name }}</b> · click to open
+      </template>
+      <template v-else>Drag nodes · scroll to zoom · hover to trace</template>
     </div>
   </div>
 </template>
 
 <style scoped>
 .graph-root { position: relative; width: 100%; }
-.graph-canvas { width: 100%; height: 100%; min-height: 300px; }
-.graph-controls {
-  position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 6px;
-}
-.graph-controls button {
-  width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 10px;
-  background: var(--surface); border: 1px solid var(--line-2); font-size: 1.05rem;
-  box-shadow: var(--shadow-1); line-height: 1;
-}
-.graph-controls button:hover { border-color: var(--teal); color: var(--teal); }
-.graph-hint {
-  position: absolute; bottom: 12px; left: 14px; font-size: .78rem; color: var(--ink-3);
-  background: color-mix(in srgb, var(--surface) 80%, transparent); backdrop-filter: blur(6px);
-  padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line);
-  max-width: calc(100% - 90px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
+.graph-svg { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.graph-svg.panning { cursor: grabbing; }
+
+.edge { stroke: var(--line-2); stroke-width: 1; transition: stroke .2s, stroke-width .2s, opacity .2s; }
+.edge.hot { stroke: var(--ink-2); stroke-width: 1.6; }
+.edge.dim { opacity: .08; }
+
+.node { cursor: pointer; transition: opacity .2s; }
+.node .halo { fill: transparent; transition: fill .2s; }
+.node .body { fill: var(--surface); stroke: var(--line-2); stroke-width: 1.4; transition: stroke .2s, stroke-width .2s, fill .2s; }
+.node.event .body { fill: var(--accent); stroke: var(--accent); }
+.node .emoji { text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node .label { text-anchor: middle; dominant-baseline: hanging; font: 560 12px "Manrope Variable", system-ui, sans-serif; fill: var(--ink-2); pointer-events: none; letter-spacing: -0.01em; }
+.node.event .label { fill: var(--ink); font-weight: 680; }
+
+.node.hot .body { stroke: var(--accent); stroke-width: 2.2; }
+.node.hot .halo { fill: color-mix(in srgb, var(--accent) 12%, transparent); }
+.node.near .body { stroke: var(--ink-3); }
+.node.dim { opacity: .18; }
+
+.graph-controls { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 6px; }
+.graph-controls button { width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 10px; background: var(--surface); border: 1px solid var(--line-2); font-size: 1.05rem; box-shadow: var(--shadow-1); line-height: 1; }
+.graph-controls button:hover { border-color: var(--accent); color: var(--accent); }
+.graph-hint { position: absolute; bottom: 12px; left: 14px; font-size: .78rem; color: var(--ink-3); background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(6px); padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); max-width: calc(100% - 90px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .graph-hint b { color: var(--ink); }
 </style>

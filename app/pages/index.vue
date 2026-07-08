@@ -34,16 +34,18 @@ const hasDocs = computed(() => docs.value.length > 0);
     <div v-reveal="0">
       <p class="eyebrow">{{ greeting }}</p>
       <h1 style="margin:0">Your almirah, at a glance</h1>
+      <p class="muted" style="margin:8px 0 0;font-size:1.05rem;max-width:52ch">
+        Everything important — and how it all connects. On your device, and nowhere else.
+      </p>
     </div>
 
     <!-- Slim attention strip -->
     <NuxtLink v-if="attention.length" to="/documents"
-      class="card" v-reveal="1"
-      style="display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;border-color:var(--warn);background:var(--warn-soft)">
-      <span style="font-size:1.5rem" aria-hidden="true">⏰</span>
+      class="tile" v-reveal="1">
+      <span class="badge warn" style="padding:6px"><span class="dot"></span></span>
       <span class="grow">
-        <b>{{ attention.length }} {{ attention.length === 1 ? "document needs" : "documents need" }} renewing soon</b><br />
-        <small class="muted">{{ attention.slice(0, 3).map((x) => x.doc.title).join(", ") }}</small>
+        <span class="title">{{ attention.length }} {{ attention.length === 1 ? "document needs" : "documents need" }} renewing soon</span><br />
+        <span class="sub">{{ attention.slice(0, 3).map((x) => x.doc.title).join(", ") }}</span>
       </span>
       <ExpiryBadge :doc="attention[0].doc" />
     </NuxtLink>

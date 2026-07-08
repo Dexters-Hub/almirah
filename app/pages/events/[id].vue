@@ -85,7 +85,7 @@ async function remove() {
       <ProgressRing :value="readyCount" :max="total" :size="104" />
       <div>
         <p class="eyebrow">{{ done ? "Ready to go" : "Getting there" }}</p>
-        <div style="font-family:var(--font-display);font-size:1.5rem">
+        <div style="font-family:var(--font-display);font-weight:500;font-size:1.25rem">
           {{ done ? "You have everything." : total ? `${total - readyCount} still to gather` : "No checklist yet" }}
         </div>
       </div>
@@ -127,7 +127,7 @@ async function remove() {
     </section>
 
     <div v-if="template?.produces?.length" class="card" v-reveal="4"
-      style="background:var(--gold-soft);border-color:transparent">
+      style="background:var(--panel);border-color:transparent">
       <h3 style="margin-top:0">🎁 This usually produces</h3>
       <p style="margin:0;color:var(--warn)">
         {{ template.produces.map((k) => DOCUMENT_TYPE_MAP[k]?.label).filter(Boolean).join(", ") }}

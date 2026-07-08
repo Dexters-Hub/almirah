@@ -25,9 +25,9 @@ onMounted(async () => {
     <div v-if="ready && data.nodes.length" class="graph-shell" v-reveal="1">
       <GraphView :data="data" />
       <div class="graph-legend">
-        <span class="k"><span class="sw" style="background:var(--teal);border-color:var(--teal)"></span> Life event</span>
+        <span class="k"><span class="sw" style="background:var(--accent);border-color:var(--accent)"></span> Life event</span>
         <span class="k"><span class="sw" style="background:var(--surface)"></span> Document</span>
-        <span class="k"><span class="sw" style="background:var(--gold);border-color:var(--gold)"></span> Highlighted link</span>
+        <span class="k"><span class="sw" style="background:var(--ink-2);border-color:var(--ink-2)"></span> Connection</span>
       </div>
     </div>
 

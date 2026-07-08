@@ -99,7 +99,7 @@ const undatedEvents = computed(() => events.value.filter((e) => !e.date));
 .tl-stop { flex: 0 0 176px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
 .tl-date { font-size: .74rem; font-weight: 700; letter-spacing: .04em; color: var(--ink-3); text-transform: uppercase; height: 20px; }
 .tl-dot { width: 15px; height: 15px; border-radius: 50%; background: var(--surface); border: 3px solid var(--ink-3); position: relative; z-index: 1; }
-.tl-stop.event .tl-dot { border-color: var(--teal); background: var(--teal); }
+.tl-stop.event .tl-dot { border-color: var(--accent); background: var(--accent); }
 .tl-stop.ok .tl-dot { border-color: var(--ok); }
 .tl-stop.soon .tl-dot { border-color: var(--warn); }
 .tl-stop.exp .tl-dot { border-color: var(--danger); background: var(--danger); }
@@ -109,6 +109,6 @@ const undatedEvents = computed(() => events.value.filter((e) => !e.date));
 .tl-txt { display: flex; flex-direction: column; min-width: 0; }
 .tl-txt b { font-size: .9rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tl-txt small { color: var(--ink-3); font-size: .76rem; }
-.tl-now { flex: 0 0 2px; align-self: stretch; background: var(--teal); position: relative; margin: 0 6px; border-radius: 2px; }
-.tl-now span { position: absolute; top: 32px; left: 50%; transform: translateX(-50%); font-size: .66rem; font-weight: 800; color: #fff; background: var(--teal); padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.tl-now { flex: 0 0 2px; align-self: stretch; background: var(--accent); position: relative; margin: 0 6px; border-radius: 2px; }
+.tl-now span { position: absolute; top: 32px; left: 50%; transform: translateX(-50%); font-size: .66rem; font-weight: 800; color: #fff; background: var(--accent); padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
 </style>

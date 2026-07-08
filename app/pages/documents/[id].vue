@@ -24,6 +24,8 @@ const nodeNames = ref<Record<string, string>>({});
 const allEvents = ref<LifeEvent[]>([]);
 const linkEventId = ref("");
 const refresh = ref(0);
+const fileUrl = ref<string | null>(null);
+const fileMeta = ref<{ name: string; isImage: boolean } | null>(null);
 
 watchEffect(async () => {
   refresh.value;
@@ -31,6 +33,16 @@ watchEffect(async () => {
   doc.value = (await db.documents.get(id)) ?? null;
   edges.value = await edgesFor(id);
   allEvents.value = await db.events.toArray();
+
+  if (fileUrl.value) { URL.revokeObjectURL(fileUrl.value); fileUrl.value = null; }
+  fileMeta.value = null;
+  if (doc.value?.fileId) {
+    const fb = await db.files.get(doc.value.fileId);
+    if (fb) {
+      fileUrl.value = URL.createObjectURL(fb.blob);
+      fileMeta.value = { name: fb.name, isImage: fb.mime.startsWith("image/") };
+    }
+  }
   const names: Record<string, string> = {};
   for (const e of edges.value) {
     const other = e.from === id ? e.to : e.from;
@@ -107,6 +119,15 @@ async function remove() {
       <div class="spread" v-if="doc.issueDate"><span class="muted">Issued</span><span>{{ doc.issueDate }}</span></div>
       <div class="spread" v-if="doc.expiryDate"><span class="muted">Expires</span><span>{{ doc.expiryDate }}</span></div>
     </div>
+
+    <a v-if="fileUrl" :href="fileUrl" target="_blank" rel="noopener" class="tile" v-reveal="2">
+      <span class="thumb" aria-hidden="true">
+        <img v-if="fileMeta?.isImage" :src="fileUrl" alt="" />
+        <span v-else>📄</span>
+      </span>
+      <span class="grow"><span class="title">Attached copy</span><br /><span class="sub">{{ fileMeta?.name }} · tap to view</span></span>
+      <span aria-hidden="true">↗</span>
+    </a>
 
     <section class="card card-lg stack" aria-labelledby="conn" v-reveal="3">
       <div>

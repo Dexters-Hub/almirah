@@ -2,7 +2,7 @@
 import { ref, computed, watch } from "vue";
 import { useRouter } from "vue-router";
 import { DOCUMENT_TYPES, DOCUMENT_TYPE_MAP } from "~/data/templates.india";
-import { addDocument, suggestExpiry } from "~/lib/repo";
+import { addDocument, suggestExpiry, saveFile } from "~/lib/repo";
 import { useToast } from "~/composables/useToast";
 
 const router = useRouter();
@@ -14,6 +14,7 @@ const number = ref("");
 const issueDate = ref("");
 const expiryDate = ref("");
 const physicalLocation = ref("");
+const attachment = ref<File | null>(null);
 
 const selectedType = computed(() => DOCUMENT_TYPE_MAP[typeKey.value]);
 
@@ -29,6 +30,8 @@ const canSave = computed(() => !!typeKey.value && !!title.value.trim());
 
 async function save() {
   if (!canSave.value) return;
+  let fileId: string | undefined;
+  if (attachment.value) fileId = (await saveFile(attachment.value)).id;
   const doc = await addDocument({
     title: title.value.trim(),
     typeKey: typeKey.value,
@@ -36,6 +39,7 @@ async function save() {
     issueDate: issueDate.value || undefined,
     expiryDate: expiryDate.value || undefined,
     physicalLocation: physicalLocation.value.trim() || undefined,
+    fileId,
   });
   toast(`Saved “${doc.title}”`);
   router.push(`/documents/${doc.id}`);
@@ -60,7 +64,7 @@ async function save() {
         </select>
         <Transition name="hintfx">
           <div v-if="selectedType?.hint" class="row"
-            style="margin-top:12px;background:var(--gold-soft);color:var(--warn);padding:10px 14px;border-radius:var(--r-sm);font-size:0.9rem;font-weight:600">
+            style="margin-top:12px;background:var(--warn-soft);color:var(--warn);padding:10px 14px;border-radius:var(--r-sm);font-size:0.88rem;font-weight:560">
             💡 {{ selectedType.hint }}
           </div>
         </Transition>
@@ -92,6 +96,11 @@ async function save() {
       <div>
         <label for="num">Document number <span class="hint">optional — stored on-device, shown masked</span></label>
         <input id="num" v-model="number" inputmode="text" autocomplete="off" />
+      </div>
+
+      <div>
+        <label>Attach a scan or photo <span class="hint">optional — never leaves this device</span></label>
+        <DropZone v-model="attachment" />
       </div>
 
       <div class="row" style="margin-top:6px">
