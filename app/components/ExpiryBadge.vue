@@ -20,5 +20,5 @@ const cls = computed(() => {
 </script>
 
 <template>
-  <span class="badge" :class="cls">{{ state.label }}</span>
+  <span class="badge" :class="cls"><span class="dot" aria-hidden="true"></span>{{ state.label }}</span>
 </template>

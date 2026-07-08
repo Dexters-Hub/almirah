@@ -13,37 +13,43 @@ const filtered = computed(() => {
   const list = [...docs.value].sort((a, b) => a.title.localeCompare(b.title));
   if (!term) return list;
   return list.filter((d) =>
-    (d.title + " " + (DOCUMENT_TYPE_MAP[d.typeKey]?.label ?? "")).toLowerCase().includes(term),
+    (d.title + " " + (DOCUMENT_TYPE_MAP[d.typeKey]?.label ?? ""))
+      .toLowerCase()
+      .includes(term),
   );
 });
-
 const emoji = (d: Document) => DOCUMENT_TYPE_MAP[d.typeKey]?.emoji ?? "📄";
 </script>
 
 <template>
-  <div class="stack">
-    <div class="spread">
-      <h1>Documents</h1>
-      <NuxtLink class="btn primary" to="/documents/new">➕ Add</NuxtLink>
+  <div class="stack-lg">
+    <div class="spread" v-reveal="0">
+      <div>
+        <p class="eyebrow">Everything you keep</p>
+        <h1 style="margin:0">Documents</h1>
+      </div>
+      <NuxtLink class="btn primary" to="/documents/new">＋ Add</NuxtLink>
     </div>
 
-    <label for="search" class="sr-only">Search documents</label>
-    <input id="search" v-model="q" type="search" placeholder="Search…" />
+    <div v-reveal="1">
+      <label for="search" class="sr-only">Search documents</label>
+      <input id="search" v-model="q" type="search" placeholder="🔍  Search your documents…" />
+    </div>
 
-    <ul v-if="filtered.length" class="stack" style="list-style:none;padding:0;margin:0">
-      <li v-for="d in filtered" :key="d.id">
-        <NuxtLink :to="`/documents/${d.id}`" class="spread card" style="text-decoration:none;color:inherit">
-          <span class="row">
-            <span class="doc-emoji" aria-hidden="true">{{ emoji(d) }}</span>
-            <span>
-              <strong>{{ d.title }}</strong><br />
-              <small class="muted">{{ DOCUMENT_TYPE_MAP[d.typeKey]?.label }}</small>
-            </span>
-          </span>
-          <ExpiryBadge :doc="d" />
-        </NuxtLink>
-      </li>
-    </ul>
-    <p v-else class="empty">No documents yet.</p>
+    <div v-if="filtered.length" class="stack">
+      <NuxtLink v-for="(d, i) in filtered" :key="d.id" :to="`/documents/${d.id}`"
+        class="tile" v-reveal="{ delay: 0.05 + i * 0.04 }">
+        <span class="medallion" aria-hidden="true">{{ emoji(d) }}</span>
+        <span class="grow">
+          <span class="title">{{ d.title }}</span><br />
+          <span class="sub">{{ DOCUMENT_TYPE_MAP[d.typeKey]?.label }}</span>
+        </span>
+        <ExpiryBadge :doc="d" />
+      </NuxtLink>
+    </div>
+    <div v-else class="empty card card-lg" v-reveal="1">
+      <div class="art" aria-hidden="true">🔍</div>
+      <p class="muted">No documents match.</p>
+    </div>
   </div>
 </template>

@@ -11,9 +11,11 @@ import {
   type LifeEvent,
 } from "~/lib/model";
 import { DOCUMENT_TYPE_MAP } from "~/data/templates.india";
+import { useToast } from "~/composables/useToast";
 
 const route = useRoute();
 const router = useRouter();
+const { toast } = useToast();
 const docId = computed(() => route.params.id as string);
 
 const doc = ref<Document | null>(null);
@@ -21,17 +23,14 @@ const edges = ref<Link[]>([]);
 const nodeNames = ref<Record<string, string>>({});
 const allEvents = ref<LifeEvent[]>([]);
 const linkEventId = ref("");
-
-// Reload whenever the id changes or after a mutation bumps `refresh`.
 const refresh = ref(0);
+
 watchEffect(async () => {
-  refresh.value; // dependency
+  refresh.value;
   const id = docId.value;
   doc.value = (await db.documents.get(id)) ?? null;
   edges.value = await edgesFor(id);
   allEvents.value = await db.events.toArray();
-
-  // Resolve display names for every node referenced by an edge.
   const names: Record<string, string> = {};
   for (const e of edges.value) {
     const other = e.from === id ? e.to : e.from;
@@ -52,8 +51,6 @@ const maskedNumber = computed(() => {
   if (!n) return null;
   return n.length <= 4 ? "••••" : "•••• " + n.slice(-4);
 });
-
-// Read each edge in the direction relative to THIS document.
 const connections = computed(() =>
   edges.value.map((e) => {
     const outgoing = e.from === docId.value;
@@ -69,8 +66,9 @@ const connections = computed(() =>
 
 async function linkToEvent() {
   if (!linkEventId.value) return;
-  // This document was required_for the chosen event.
+  const ev = allEvents.value.find((e) => e.id === linkEventId.value);
   await link(docId.value, "document", linkEventId.value, "event", "required_for");
+  toast(`Linked to “${ev?.title ?? "event"}”`);
   linkEventId.value = "";
   refresh.value++;
 }
@@ -88,55 +86,57 @@ async function remove() {
 </script>
 
 <template>
-  <div v-if="doc" class="stack">
-    <div class="row">
-      <span class="doc-emoji" aria-hidden="true" style="font-size:2.4rem">{{ type?.emoji }}</span>
-      <div>
+  <div v-if="doc" class="stack-lg">
+    <div class="row" v-reveal="0" style="gap:16px">
+      <span class="medallion lg" aria-hidden="true">{{ type?.emoji }}</span>
+      <div class="grow">
+        <p class="eyebrow" style="margin-bottom:2px">{{ type?.label }}</p>
         <h1 style="margin:0">{{ doc.title }}</h1>
-        <span class="muted">{{ type?.label }}</span>
       </div>
     </div>
 
-    <div class="row"><ExpiryBadge :doc="doc" /></div>
+    <div v-reveal="1"><ExpiryBadge :doc="doc" /></div>
 
-    <div class="card stack">
+    <div class="card card-lg stack" v-reveal="2">
       <div class="spread" v-if="doc.physicalLocation">
-        <span class="muted">Original kept at</span><strong>{{ doc.physicalLocation }}</strong>
+        <span class="muted">📍 Original kept at</span><strong>{{ doc.physicalLocation }}</strong>
       </div>
       <div class="spread" v-if="maskedNumber">
-        <span class="muted">Number</span><strong>{{ maskedNumber }}</strong>
+        <span class="muted">Number</span><strong style="letter-spacing:.08em">{{ maskedNumber }}</strong>
       </div>
-      <div class="spread" v-if="doc.issueDate">
-        <span class="muted">Issued</span><span>{{ doc.issueDate }}</span>
-      </div>
-      <div class="spread" v-if="doc.expiryDate">
-        <span class="muted">Expires</span><span>{{ doc.expiryDate }}</span>
-      </div>
+      <div class="spread" v-if="doc.issueDate"><span class="muted">Issued</span><span>{{ doc.issueDate }}</span></div>
+      <div class="spread" v-if="doc.expiryDate"><span class="muted">Expires</span><span>{{ doc.expiryDate }}</span></div>
     </div>
 
-    <section class="card stack" aria-labelledby="conn">
-      <h2 id="conn" style="margin:0">Connections</h2>
-      <p class="muted" style="margin:0">Where this document has been used, and what it depends on.</p>
-      <ul v-if="connections.length" class="stack" style="list-style:none;padding:0;margin:0">
-        <li v-for="c in connections" :key="c.id" class="spread">
-          <span>This document <em>{{ c.label }}</em></span>
-          <component :is="c.to ? 'NuxtLink' : 'span'" :to="c.to || undefined">
-            <strong>{{ c.name }}</strong>
-          </component>
-        </li>
-      </ul>
-      <p v-else class="muted" style="margin:0">No connections yet.</p>
+    <section class="card card-lg stack" aria-labelledby="conn" v-reveal="3">
+      <div>
+        <p class="eyebrow">The web of your documents</p>
+        <h2 id="conn" style="margin:0">Connections</h2>
+        <p class="muted" style="margin:6px 0 0">Where this has been used, and what it depends on.</p>
+      </div>
+      <div v-if="connections.length" class="stack">
+        <div v-for="c in connections" :key="c.id" class="tile" style="cursor:default">
+          <span class="medallion" aria-hidden="true">🔗</span>
+          <span class="grow">
+            <span class="sub">This document {{ c.label }}</span><br />
+            <component :is="c.to ? 'NuxtLink' : 'span'" :to="c.to || undefined" class="title">{{ c.name }}</component>
+          </span>
+        </div>
+      </div>
+      <p v-else class="muted" style="margin:0">No connections yet — link it to a life event below.</p>
 
-      <div class="row" style="border-top:1px solid var(--line);padding-top:12px">
-        <select v-model="linkEventId" aria-label="Link to a life event" style="flex:1">
+      <div class="row" style="border-top:1px solid var(--line);padding-top:14px">
+        <select v-model="linkEventId" aria-label="Link to a life event" style="flex:1;min-width:180px">
           <option value="">Link to a life event…</option>
           <option v-for="e in allEvents" :key="e.id" :value="e.id">{{ e.title }}</option>
         </select>
-        <button @click="linkToEvent" :disabled="!linkEventId">Link</button>
+        <button class="brass" @click="linkToEvent" :disabled="!linkEventId">Link</button>
       </div>
     </section>
 
-    <button @click="remove" style="color:var(--danger)">Delete document</button>
+    <button class="danger-text" @click="remove" v-reveal="4">Delete document</button>
   </div>
-  <p v-else class="empty">Document not found.</p>
+  <div v-else class="empty card card-lg">
+    <div class="art">🤷</div><p class="muted">Document not found.</p>
+  </div>
 </template>

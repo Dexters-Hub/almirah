@@ -3,8 +3,10 @@ import { ref, computed, watch } from "vue";
 import { useRouter } from "vue-router";
 import { DOCUMENT_TYPES, DOCUMENT_TYPE_MAP } from "~/data/templates.india";
 import { addDocument, suggestExpiry } from "~/lib/repo";
+import { useToast } from "~/composables/useToast";
 
 const router = useRouter();
+const { toast } = useToast();
 
 const typeKey = ref("");
 const title = ref("");
@@ -15,8 +17,6 @@ const physicalLocation = ref("");
 
 const selectedType = computed(() => DOCUMENT_TYPE_MAP[typeKey.value]);
 
-// Choosing a type pre-fills a sensible title and auto-suggests an expiry date
-// from the type's typical validity + issue date — minimal typing by design.
 watch(typeKey, (k) => {
   if (k && !title.value) title.value = DOCUMENT_TYPE_MAP[k]?.label ?? "";
 });
@@ -37,24 +37,33 @@ async function save() {
     expiryDate: expiryDate.value || undefined,
     physicalLocation: physicalLocation.value.trim() || undefined,
   });
+  toast(`Saved “${doc.title}”`);
   router.push(`/documents/${doc.id}`);
 }
 </script>
 
 <template>
-  <div class="stack">
-    <h1>Add a document</h1>
+  <div class="stack-lg">
+    <div v-reveal="0">
+      <p class="eyebrow">Add to your almirah</p>
+      <h1 style="margin:0">New document</h1>
+    </div>
 
-    <div class="card stack">
+    <div class="card card-lg stack" v-reveal="1">
       <div>
         <label for="type">What kind of document is it?</label>
         <select id="type" v-model="typeKey">
           <option value="" disabled>Choose a type…</option>
           <option v-for="t in DOCUMENT_TYPES" :key="t.key" :value="t.key">
-            {{ t.emoji }} {{ t.label }}
+            {{ t.emoji }}　{{ t.label }}
           </option>
         </select>
-        <p v-if="selectedType?.hint" class="muted" style="margin-top:8px">💡 {{ selectedType.hint }}</p>
+        <Transition name="hintfx">
+          <div v-if="selectedType?.hint" class="row"
+            style="margin-top:12px;background:var(--brass-tint);color:var(--warn);padding:10px 14px;border-radius:var(--r-sm);font-size:0.9rem;font-weight:600">
+            💡 {{ selectedType.hint }}
+          </div>
+        </Transition>
       </div>
 
       <div>
@@ -68,12 +77,14 @@ async function save() {
       </div>
 
       <div class="row" style="align-items:flex-start">
-        <div style="flex:1;min-width:180px">
+        <div style="flex:1;min-width:170px">
           <label for="issue">Issued on</label>
           <input id="issue" v-model="issueDate" type="date" />
         </div>
-        <div style="flex:1;min-width:180px">
-          <label for="expiry">Expires on <span class="hint" v-if="selectedType?.expires">auto-filled, adjust if needed</span></label>
+        <div style="flex:1;min-width:170px">
+          <label for="expiry">Expires on
+            <span class="hint" v-if="selectedType?.expires">auto-filled — adjust if needed</span>
+          </label>
           <input id="expiry" v-model="expiryDate" type="date" :disabled="selectedType && !selectedType.expires" />
         </div>
       </div>
@@ -83,10 +94,15 @@ async function save() {
         <input id="num" v-model="number" inputmode="text" autocomplete="off" />
       </div>
 
-      <div class="row">
+      <div class="row" style="margin-top:6px">
         <button class="primary" :disabled="!canSave" @click="save">Save document</button>
-        <NuxtLink class="btn" to="/documents">Cancel</NuxtLink>
+        <NuxtLink class="btn ghost" to="/documents">Cancel</NuxtLink>
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.hintfx-enter-active { transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.2, 1.2, 0.4, 1); }
+.hintfx-enter-from { opacity: 0; transform: translateY(-6px); }
+</style>

@@ -16,33 +16,37 @@ async function start(key: string) {
 </script>
 
 <template>
-  <div class="stack">
-    <h1>Life events</h1>
-    <p class="muted">
-      Pick what you're doing. Almirah shows the documents usually needed — then you
-      link the ones you already have and see what's missing.
-    </p>
+  <div class="stack-lg">
+    <div v-reveal="0">
+      <p class="eyebrow">Not folders — moments</p>
+      <h1 style="margin:0">Life events</h1>
+      <p class="muted" style="margin:8px 0 0">
+        Tell Almirah what you're doing. It shows the documents usually needed,
+        links the ones you already have, and reveals what's missing.
+      </p>
+    </div>
 
-    <section v-if="events.length" class="stack">
-      <h2>In progress</h2>
-      <ul class="stack" style="list-style:none;padding:0;margin:0">
-        <li v-for="e in events" :key="e.id">
-          <NuxtLink :to="`/events/${e.id}`" class="spread card" style="text-decoration:none;color:inherit">
-            <strong>{{ e.title }}</strong>
-            <span class="badge neutral">{{ e.status }}</span>
-          </NuxtLink>
-        </li>
-      </ul>
+    <section v-if="events.length" class="stack" v-reveal="1">
+      <h2 style="margin:0">In progress</h2>
+      <NuxtLink v-for="(e, i) in events" :key="e.id" :to="`/events/${e.id}`"
+        class="tile" v-reveal="{ delay: 0.05 + i * 0.05 }">
+        <span class="medallion" aria-hidden="true">✨</span>
+        <span class="grow"><span class="title">{{ e.title }}</span></span>
+        <span class="badge neutral"><span class="dot"></span>{{ e.status }}</span>
+      </NuxtLink>
     </section>
 
-    <h2>Start something</h2>
-    <div class="grid">
-      <button v-for="t in LIFE_EVENT_TEMPLATES" :key="t.key" class="card stack"
-        style="text-align:left;align-items:flex-start;min-height:auto" @click="start(t.key)">
-        <span class="doc-emoji" aria-hidden="true">{{ t.emoji }}</span>
-        <strong>{{ t.label }}</strong>
-        <span class="muted" style="font-size:0.9rem">{{ t.description }}</span>
-      </button>
-    </div>
+    <section class="stack" v-reveal="2">
+      <h2 style="margin:0">Start something</h2>
+      <div class="grid">
+        <button v-for="(t, i) in LIFE_EVENT_TEMPLATES" :key="t.key"
+          class="card" style="flex-direction:column;align-items:flex-start;text-align:left;gap:10px;min-height:auto;padding:18px;border-radius:var(--r)"
+          v-reveal="{ delay: 0.1 + i * 0.05 }" @click="start(t.key)">
+          <span class="medallion" aria-hidden="true">{{ t.emoji }}</span>
+          <strong style="font-family:var(--font-display);font-size:1.05rem">{{ t.label }}</strong>
+          <span class="muted" style="font-size:0.88rem;font-weight:400">{{ t.description }}</span>
+        </button>
+      </div>
+    </section>
   </div>
 </template>
