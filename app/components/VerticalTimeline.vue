@@ -2,37 +2,27 @@
 import { computed } from "vue";
 import { db } from "~/lib/db";
 import { useLiveQuery } from "~/composables/useLiveQuery";
-import { expiryState } from "~/lib/lifecycle";
-import { typeIcon, EVENT_ICON } from "~/lib/icons";
-import type { Document, LifeEvent } from "~/lib/model";
+import { EVENT_ICON } from "~/lib/icons";
+import type { LifeEvent } from "~/lib/model";
 import { format, parseISO, isBefore } from "date-fns";
 
 const events = useLiveQuery<LifeEvent[]>(() => db.events.toArray(), []);
-const docs = useLiveQuery<Document[]>(() => db.documents.toArray(), []);
 
 interface Stop {
   id: string; date: Date; title: string; sub: string;
-  icon: any; route: string; tone: "event" | "ok" | "soon" | "exp";
+  icon: any; route: string; tone: "event";
 }
 
-const stops = computed<Stop[]>(() => {
-  const items: Stop[] = [];
-  for (const e of events.value) {
-    if (!e.date) continue;
-    items.push({ id: "e" + e.id, date: parseISO(e.date), title: e.title, sub: "Life event", icon: EVENT_ICON, route: `/events/${e.id}`, tone: "event" });
-  }
-  for (const d of docs.value) {
-    if (!d.expiryDate) continue;
-    const s = expiryState(d);
-    items.push({
-      id: "d" + d.id, date: parseISO(d.expiryDate), title: d.title,
-      sub: s.status === "expired" ? "Expired" : "Renew by " + format(parseISO(d.expiryDate), "d MMM yyyy"),
-      icon: typeIcon(d.typeKey), route: `/documents/${d.id}`,
-      tone: s.status === "expired" ? "exp" : s.status === "expiring" ? "soon" : "ok",
-    });
-  }
-  return items.sort((a, b) => a.date.getTime() - b.date.getTime());
-});
+// The timeline is life events only — renewals live in their own section.
+const stops = computed<Stop[]>(() =>
+  events.value
+    .filter((e) => e.date)
+    .map((e) => ({
+      id: "e" + e.id, date: parseISO(e.date!), title: e.title, sub: "Life event",
+      icon: EVENT_ICON, route: `/events/${e.id}`, tone: "event" as const,
+    }))
+    .sort((a, b) => a.date.getTime() - b.date.getTime()),
+);
 const todayIdx = computed(() => {
   const now = new Date();
   const i = stops.value.findIndex((s) => !isBefore(s.date, now));

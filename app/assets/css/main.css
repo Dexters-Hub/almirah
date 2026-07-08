@@ -60,6 +60,31 @@
   }
 }
 
+/* Category colours — meaning carries colour. Used in the graph, ledger,
+   timeline and badges. Distinct hues, shared chroma so they read as a set. */
+:root {
+  --cat-identity: #4667c8;  --cat-identity-soft: #e8ecfa;
+  --cat-education: #855bd0;  --cat-education-soft: #efe9fb;
+  --cat-health: #c0479f;     --cat-health-soft: #f9e6f3;
+  --cat-insurance: #d05656;  --cat-insurance-soft: #fae5e5;
+  --cat-vehicle: #d98324;    --cat-vehicle-soft: #fbeeda;
+  --cat-financial: #b0902f;  --cat-financial-soft: #f6f0d8;
+  --cat-property: #1f9d6b;   --cat-property-soft: #e2f4ec;
+  --cat-legal: #607089;      --cat-legal-soft: #eaedf2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cat-identity: #7b93e6;  --cat-identity-soft: #1a2033;
+    --cat-education: #a982e6;  --cat-education-soft: #241b33;
+    --cat-health: #dd77c0;     --cat-health-soft: #301526;
+    --cat-insurance: #e58585;  --cat-insurance-soft: #331a1a;
+    --cat-vehicle: #e6a559;    --cat-vehicle-soft: #322512;
+    --cat-financial: #cdad55;  --cat-financial-soft: #2c2712;
+    --cat-property: #57c497;   --cat-property-soft: #14301f;
+    --cat-legal: #90a0ba;      --cat-legal-soft: #1c222c;
+  }
+}
+
 /* Selectable accent themes (chosen in onboarding). data-accent on <html>. */
 :root[data-accent="ink"] { --accent: #2c2b28; --accent-2: #171614; --accent-soft: #ececea; }
 :root[data-accent="clay"] { --accent: #a1583d; --accent-2: #833f27; --accent-soft: #f4e8e1; }

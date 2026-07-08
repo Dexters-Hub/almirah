@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import { db } from "~/lib/db";
 import { useLiveQuery } from "~/composables/useLiveQuery";
 import { DOCUMENT_TYPE_MAP } from "~/data/templates.india";
-import { expiryState } from "~/lib/lifecycle";
+import { catColor } from "~/lib/categories";
 import type { Document } from "~/lib/model";
 
 const docs = useLiveQuery<Document[]>(() => db.documents.toArray(), []);
@@ -36,7 +36,7 @@ const pad = (n: number) => String(n + 1).padStart(2, "0");
       <NuxtLink v-for="(d, i) in filtered" :key="d.id" :to="`/documents/${d.id}`" class="index-row">
         <span class="num">{{ pad(i) }}</span>
         <span class="row" style="gap:12px">
-          <span class="di" aria-hidden="true"><DocIcon :type="d.typeKey" :size="18" /></span>
+          <span class="di" aria-hidden="true" :style="{ color: catColor(cat(d)) }"><DocIcon :type="d.typeKey" :size="18" /></span>
           <span class="name">{{ d.title }}</span>
         </span>
         <span class="cat">{{ cat(d) }}</span>

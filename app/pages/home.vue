@@ -48,21 +48,24 @@ onMounted(async () => {
       {{ lead }}
     </p>
 
-    <NuxtLink v-if="attention.length" to="/documents" v-reveal="{ delay: 0.12 }"
-      style="display:inline-flex;align-items:center;gap:10px;margin-top:14px;color:var(--warn);font-weight:640;text-decoration:none">
-      <span style="width:7px;height:7px;border-radius:50%;background:var(--warn);display:inline-block"></span>
-      {{ attention.length }} {{ attention.length === 1 ? "document needs" : "documents need" }} renewing soon →
-    </NuxtLink>
-
     <template v-if="hasDocs">
-      <!-- 02 — Vertical timeline -->
-      <section style="margin-top:64px">
-        <p class="marker" v-reveal="0" style="margin-bottom:24px"><b>02</b> Your timeline</p>
+      <!-- 01 — Renewals (their own thing) -->
+      <section style="margin-top:60px">
+        <div class="spread" v-reveal="0" style="margin-bottom:20px">
+          <p class="marker"><b>01</b> Renewals</p>
+          <span v-if="attention.length" class="badge warn"><span class="dot"></span>{{ attention.length }} need attention</span>
+        </div>
+        <RenewalsList />
+      </section>
+
+      <!-- 02 — Timeline (events only) -->
+      <section style="margin-top:60px">
+        <p class="marker" v-reveal="0" style="margin-bottom:24px"><b>02</b> Life events</p>
         <VerticalTimeline />
       </section>
 
       <!-- 03 — The web -->
-      <section style="margin-top:64px">
+      <section style="margin-top:60px">
         <div class="spread" v-reveal="0" style="margin-bottom:20px">
           <p class="marker"><b>03</b> The web of your life</p>
           <NuxtLink to="/map" style="font-size:.82rem;font-weight:640;letter-spacing:.04em;text-transform:uppercase">Open full map →</NuxtLink>

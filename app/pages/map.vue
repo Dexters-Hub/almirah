@@ -26,8 +26,11 @@ onMounted(async () => {
       <GraphView :data="data" />
       <div class="graph-legend">
         <span class="k"><span class="sw" style="background:var(--accent);border-color:var(--accent)"></span> Life event</span>
-        <span class="k"><span class="sw" style="background:var(--surface)"></span> Document</span>
-        <span class="k"><span class="sw" style="background:var(--ink-2);border-color:var(--ink-2)"></span> Connection</span>
+        <span class="k"><span class="sw" style="background:var(--cat-identity-soft);border-color:var(--cat-identity)"></span> Identity</span>
+        <span class="k"><span class="sw" style="background:var(--cat-property-soft);border-color:var(--cat-property)"></span> Property</span>
+        <span class="k"><span class="sw" style="background:var(--cat-vehicle-soft);border-color:var(--cat-vehicle)"></span> Vehicle</span>
+        <span class="k"><span class="sw" style="background:var(--cat-insurance-soft);border-color:var(--cat-insurance)"></span> Insurance</span>
+        <span class="k faint">+ more by category</span>
       </div>
     </div>
 

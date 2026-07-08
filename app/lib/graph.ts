@@ -7,6 +7,8 @@ export interface GraphNode {
   name: string;
   kind: "doc" | "event";
   emoji: string;
+  typeKey: string;
+  category: string; // document category, or "event"
   val: number; // relative size (by degree)
   route: string;
 }
@@ -64,6 +66,8 @@ export async function buildGraph(focusEventId?: string): Promise<GraphData> {
       name: d.title,
       kind: "doc",
       emoji: DOCUMENT_TYPE_MAP[d.typeKey]?.emoji ?? "📄",
+      typeKey: d.typeKey,
+      category: DOCUMENT_TYPE_MAP[d.typeKey]?.category ?? "legal",
       val: 1 + (degree.get(d.id) ?? 0),
       route: `/documents/${d.id}`,
     });
@@ -75,6 +79,8 @@ export async function buildGraph(focusEventId?: string): Promise<GraphData> {
       name: ev.title,
       kind: "event",
       emoji: "✨",
+      typeKey: "",
+      category: "event",
       val: 2 + (degree.get(ev.id) ?? 0) * 1.5,
       route: `/events/${ev.id}`,
     });

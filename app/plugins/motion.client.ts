@@ -28,6 +28,27 @@ export default defineNuxtPlugin((nuxtApp) => {
     },
   });
 
+  // v-appear — reveal-on-scroll for the landing page (IntersectionObserver).
+  nuxtApp.vueApp.directive("appear", {
+    mounted(el: HTMLElement, binding) {
+      if (reduced) { el.style.opacity = "1"; return; }
+      el.style.opacity = "0";
+      el.style.transform = `translateY(${binding.value?.y ?? 22}px)`;
+      el.style.transition = "opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1)";
+      el.style.transitionDelay = `${binding.value?.delay ?? 0}s`;
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            el.style.opacity = "1";
+            el.style.transform = "none";
+            io.unobserve(el);
+          }
+        }
+      }, { threshold: 0.15 });
+      io.observe(el);
+    },
+  });
+
   return {
     provide: {
       gsap,

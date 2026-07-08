@@ -11,6 +11,8 @@ import {
   type Simulation,
 } from "d3-force";
 import type { GraphData, GraphNode } from "~/lib/graph";
+import { typeIcon } from "~/lib/icons";
+import { catColor } from "~/lib/categories";
 
 const props = withDefaults(defineProps<{ data: GraphData; height?: string }>(), {
   height: "62vh",
@@ -266,12 +268,15 @@ onBeforeUnmount(() => { sim?.stop(); if (raf) cancelAnimationFrame(raf); });
           class="edge" :class="{ hot: l.hot, dim: l.dim }"
           :x1="l.x1" :y1="l.y1" :x2="l.x2" :y2="l.y2" />
         <!-- nodes -->
-        <g v-for="item in nodeView" :key="item.n.id" class="node" :class="[item.n.kind, nodeState(item.n)]"
+        <g v-for="item in nodeView" :key="item.n.id" class="node" :class="[item.n.kind, 'cat-' + item.n.category, nodeState(item.n)]"
           :transform="`translate(${item.x} ${item.y})`"
           @pointerdown="onNodeDown($event, item.n)" @pointerup="onNodeUp($event, item.n)"
           @pointerenter="hovered = item.n.id" @pointerleave="hovered = null">
           <circle class="halo" :r="radius(item.n) + 5" />
           <circle class="body" :r="radius(item.n)" />
+          <g v-if="item.n.kind === 'doc'" transform="translate(-9 -9)" style="pointer-events:none">
+            <component :is="typeIcon(item.n.typeKey)" :size="18" :stroke-width="1.9" :color="catColor(item.n.category)" />
+          </g>
           <text class="label" :y="radius(item.n) + 13">{{ item.n.name }}</text>
         </g>
       </g>
@@ -303,7 +308,16 @@ onBeforeUnmount(() => { sim?.stop(); if (raf) cancelAnimationFrame(raf); });
 
 .node { cursor: pointer; transition: opacity .2s; }
 .node .halo { fill: transparent; transition: fill .2s; }
-.node .body { fill: var(--surface); stroke: var(--line-2); stroke-width: 1.4; transition: stroke .2s, stroke-width .2s, fill .2s; }
+.node .body { fill: var(--surface); stroke: var(--line-2); stroke-width: 1.6; transition: stroke .2s, stroke-width .2s, fill .2s; }
+/* Colour document nodes by category — the Obsidian "groups" look. */
+.node.cat-identity .body { fill: var(--cat-identity-soft); stroke: var(--cat-identity); }
+.node.cat-education .body { fill: var(--cat-education-soft); stroke: var(--cat-education); }
+.node.cat-health .body { fill: var(--cat-health-soft); stroke: var(--cat-health); }
+.node.cat-insurance .body { fill: var(--cat-insurance-soft); stroke: var(--cat-insurance); }
+.node.cat-vehicle .body { fill: var(--cat-vehicle-soft); stroke: var(--cat-vehicle); }
+.node.cat-financial .body { fill: var(--cat-financial-soft); stroke: var(--cat-financial); }
+.node.cat-property .body { fill: var(--cat-property-soft); stroke: var(--cat-property); }
+.node.cat-legal .body { fill: var(--cat-legal-soft); stroke: var(--cat-legal); }
 .node.event .body { fill: var(--accent); stroke: var(--accent); }
 .node .emoji { text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .node .label { text-anchor: middle; dominant-baseline: hanging; font: 560 12px "Manrope Variable", system-ui, sans-serif; fill: var(--ink-2); pointer-events: none; letter-spacing: -0.01em; }
