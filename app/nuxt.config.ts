@@ -7,7 +7,28 @@ export default defineNuxtConfig({
   ssr: false,
   devtools: { enabled: true },
 
-  modules: ["@pinia/nuxt", "@vite-pwa/nuxt"],
+  modules: ["@pinia/nuxt", "@vite-pwa/nuxt", "@nuxtjs/i18n"],
+
+  i18n: {
+    strategy: "no_prefix",
+    defaultLocale: "en",
+    vueI18n: "./i18n.config.ts",
+    detectBrowserLanguage: { useCookie: true, cookieKey: "almirah_lang", redirectOn: "no prefix" },
+    locales: [
+      { code: "en", name: "English" },
+      { code: "ml", name: "മലയാളം" },
+      { code: "hi", name: "हिंदी" },
+    ],
+  },
+
+  // Privacy-first, cookieless analytics on the LANDING PAGE ONLY, and only when
+  // a domain is configured. The app itself is never tracked. Off by default.
+  runtimeConfig: {
+    public: {
+      plausibleDomain: process.env.NUXT_PUBLIC_PLAUSIBLE_DOMAIN || "",
+      plausibleSrc: process.env.NUXT_PUBLIC_PLAUSIBLE_SRC || "https://plausible.io/js/script.js",
+    },
+  },
 
   css: [
     // Self-hosted fonts (offline-first, no CDN). Latin + Malayalam.

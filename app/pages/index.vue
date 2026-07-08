@@ -2,11 +2,22 @@
 import { ref, computed, onMounted } from "vue";
 definePageMeta({ layout: false });
 
-// TODO: point these at the real repo once published.
-const OWNER = "almirah-app";
+const OWNER = "Dexters-Hub";
 const NAME = "almirah";
 const REPO = `https://github.com/${OWNER}/${NAME}`;
 const DEX = "https://github.com/Dexters-Hub";
+// Pre-launch "coming soon" page. Swap to the official featured embed (with a
+// real post_id) once the launch goes live.
+const PH = "https://www.producthunt.com/products/almirah";
+
+// Privacy-first, cookieless analytics — landing page only, and only if a
+// Plausible/Umami domain is configured. The app is never tracked.
+const cfg = useRuntimeConfig();
+if (import.meta.client && cfg.public.plausibleDomain) {
+  useHead({
+    script: [{ src: cfg.public.plausibleSrc, defer: true, "data-domain": cfg.public.plausibleDomain }],
+  });
+}
 
 // Live GitHub star count (public API, no auth). Shows a dash until the repo exists.
 const stars = ref<number | null>(null);
@@ -77,6 +88,14 @@ const faqs = [
         <NuxtLink to="/home" class="btn primary">Open Almirah →</NuxtLink>
         <a :href="REPO" target="_blank" rel="noopener" class="btn ghost">★ Star on GitHub</a>
       </div>
+      <a :href="PH" target="_blank" rel="noopener" class="ph-badge" v-reveal="{ delay: 0.18 }">
+        <svg class="ph-ico" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="9" fill="#da552f" />
+          <path d="M13 10 V30 H17 V23 H21 A6.5 6.5 0 0 0 21 10 Z" fill="#fff" />
+        </svg>
+        <span class="ph-txt"><span class="ph-top">Soon on</span><span class="ph-name">Product Hunt</span></span>
+      </a>
+
       <div class="lp-demo" v-appear>
         <div class="lp-demo-bar"><span></span><span></span><span></span></div>
         <button class="lp-play" aria-label="Watch the tour"><span class="tri" aria-hidden="true"></span><span>Watch the 90 second tour</span></button>
