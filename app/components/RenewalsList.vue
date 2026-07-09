@@ -30,12 +30,12 @@ const when = (d: Document) =>
       <span class="rn-ic" :style="{ color: catColor(r.cat) }" aria-hidden="true"><DocIcon :type="r.doc.typeKey" :size="19" /></span>
       <span class="grow">
         <span class="rn-title">{{ r.doc.title }}</span>
-        <span class="rn-sub">{{ r.state.status === "expired" ? "Expired" : "Renew by" }} {{ when(r.doc) }}</span>
+        <span class="rn-sub">{{ r.state.status === "expired" ? $t("renewals.expired") : $t("renewals.renewBy") }} {{ when(r.doc) }}</span>
       </span>
       <ExpiryBadge :doc="r.doc" />
     </NuxtLink>
   </div>
-  <p v-else class="muted">Nothing to renew. Add a document with an expiry date and it shows up here.</p>
+  <p v-else class="muted">{{ $t("renewals.empty") }}</p>
 </template>
 
 <style scoped>

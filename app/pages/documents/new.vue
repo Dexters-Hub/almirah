@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, nextTick } from "vue";
 import { useRouter } from "vue-router";
 import { DOCUMENT_TYPES, DOCUMENT_TYPE_MAP } from "~/data/templates.india";
 import { addDocument, suggestExpiry, saveFile } from "~/lib/repo";
+import { scanImage } from "~/lib/ocr";
 import { useToast } from "~/composables/useToast";
 import { usePrefs } from "~/composables/usePrefs";
 
@@ -37,6 +38,33 @@ async function lookupPin() {
 }
 
 const selectedType = computed(() => DOCUMENT_TYPE_MAP[typeKey.value]);
+
+// On-device OCR: read dates & number off an attached scan, on the device.
+const scanning = ref(false);
+const scanNote = ref("");
+const isImage = computed(() => !!attachment.value?.type.startsWith("image/"));
+watch(attachment, () => { scanNote.value = ""; });
+async function scan() {
+  if (!attachment.value) return;
+  scanning.value = true;
+  scanNote.value = "";
+  try {
+    const r = await scanImage(attachment.value);
+    if (r.dates.length && !issueDate.value) issueDate.value = r.dates[0];
+    if (r.number && !number.value) number.value = r.number;
+    await nextTick(); // let the expiry-from-type watcher settle first
+    if (r.dates.length > 1 && selectedType.value?.expires) expiryDate.value = r.dates[r.dates.length - 1];
+    const bits: string[] = [];
+    if (r.dates.length) bits.push(`${r.dates.length} date${r.dates.length > 1 ? "s" : ""}`);
+    if (r.number) bits.push("a number");
+    scanNote.value = bits.length
+      ? `Found ${bits.join(" and ")}. Check the fields below.`
+      : "No dates or number detected. Fill them in manually.";
+  } catch {
+    scanNote.value = "Couldn't read that image.";
+  }
+  scanning.value = false;
+}
 
 watch(typeKey, (k) => {
   if (k && !title.value) title.value = DOCUMENT_TYPE_MAP[k]?.label ?? "";
@@ -135,6 +163,13 @@ async function save() {
       <div>
         <label>Attach a scan or photo <span class="hint">optional, never leaves this device</span></label>
         <DropZone v-model="attachment" />
+        <div v-if="isImage" class="row" style="margin-top:10px;align-items:center">
+          <button class="btn sm" :disabled="scanning" @click="scan">
+            {{ scanning ? "Scanning…" : "✨ Scan for dates & number" }}
+          </button>
+          <span v-if="scanNote" class="muted" style="font-size:.86rem">{{ scanNote }}</span>
+        </div>
+        <p v-if="isImage" class="hint" style="margin-top:6px">Reads the image on your device with OCR. Nothing is uploaded.</p>
       </div>
 
       <div class="row" style="margin-top:6px">

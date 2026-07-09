@@ -6,6 +6,7 @@ import { EVENT_ICON } from "~/lib/icons";
 import type { LifeEvent } from "~/lib/model";
 import { format, parseISO, isBefore } from "date-fns";
 
+const { t } = useI18n();
 const events = useLiveQuery<LifeEvent[]>(() => db.events.toArray(), []);
 
 interface Stop {
@@ -18,7 +19,7 @@ const stops = computed<Stop[]>(() =>
   events.value
     .filter((e) => e.date)
     .map((e) => ({
-      id: "e" + e.id, date: parseISO(e.date!), title: e.title, sub: "Life event",
+      id: "e" + e.id, date: parseISO(e.date!), title: e.title, sub: t("timeline.lifeEvent"),
       icon: EVENT_ICON, route: `/events/${e.id}`, tone: "event" as const,
     }))
     .sort((a, b) => a.date.getTime() - b.date.getTime()),
@@ -34,13 +35,13 @@ const undated = computed(() => events.value.filter((e) => !e.date));
 <template>
   <div>
     <div v-if="undated.length" class="row" style="margin-bottom:20px;gap:8px">
-      <span class="faint" style="font-size:.8rem">Undated:</span>
+      <span class="faint" style="font-size:.8rem">{{ $t("timeline.undated") }}:</span>
       <NuxtLink v-for="e in undated" :key="e.id" :to="`/events/${e.id}`" class="badge neutral" style="text-decoration:none">{{ e.title }}</NuxtLink>
     </div>
 
     <ol v-if="stops.length" class="vt">
       <template v-for="(s, i) in stops" :key="s.id">
-        <li v-if="i === todayIdx" class="vt-now"><span class="vt-node now" aria-hidden="true" /><span class="vt-today">Today</span></li>
+        <li v-if="i === todayIdx" class="vt-now"><span class="vt-node now" aria-hidden="true" /><span class="vt-today">{{ $t("timeline.today") }}</span></li>
         <li class="vt-item" v-reveal="{ delay: Math.min(i * 0.04, 0.2) }">
           <span class="vt-node" :class="s.tone" aria-hidden="true"><component :is="s.icon" :size="15" :stroke-width="1.8" /></span>
           <NuxtLink :to="s.route" class="vt-card">
@@ -50,9 +51,9 @@ const undated = computed(() => events.value.filter((e) => !e.date));
           </NuxtLink>
         </li>
       </template>
-      <li v-if="todayIdx === stops.length" class="vt-now"><span class="vt-node now" aria-hidden="true" /><span class="vt-today">Today · all clear ahead</span></li>
+      <li v-if="todayIdx === stops.length" class="vt-now"><span class="vt-node now" aria-hidden="true" /><span class="vt-today">{{ $t("timeline.today") }}</span></li>
     </ol>
-    <p v-else class="muted">Add a document with an expiry, or give an event a date, and your timeline appears here.</p>
+    <p v-else class="muted">{{ $t("timeline.empty") }}</p>
   </div>
 </template>
 

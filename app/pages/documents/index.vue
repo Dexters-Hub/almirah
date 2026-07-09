@@ -23,13 +23,13 @@ const pad = (n: number) => String(n + 1).padStart(2, "0");
 
 <template>
   <div>
-    <p class="marker" v-reveal="0" style="margin-bottom:12px"><b></b>Documents</p>
+    <p class="marker" v-reveal="0" style="margin-bottom:12px">{{ $t("nav.documents") }}</p>
     <div class="spread" v-reveal="{ delay: 0.03 }" style="align-items:flex-end;margin-bottom:28px">
-      <h1 style="margin:0">{{ docs.length }} kept safe</h1>
-      <NuxtLink class="btn sm" to="/documents/new">Add +</NuxtLink>
+      <h1 style="margin:0">{{ $t("documents.count", { n: docs.length }) }}</h1>
+      <NuxtLink class="btn sm" to="/documents/new">{{ $t("nav.add") }} +</NuxtLink>
     </div>
 
-    <input v-model="q" type="search" placeholder="Search…" v-reveal="{ delay: 0.05 }"
+    <input v-model="q" type="search" :placeholder="$t('documents.search')" v-reveal="{ delay: 0.05 }"
       style="max-width:320px;margin-bottom:26px" aria-label="Search documents" />
 
     <div v-if="filtered.length" class="index" v-reveal="{ delay: 0.07 }">
@@ -43,7 +43,7 @@ const pad = (n: number) => String(n + 1).padStart(2, "0");
         <ExpiryBadge :doc="d" />
       </NuxtLink>
     </div>
-    <p v-else class="muted">No documents match “{{ q }}”.</p>
+    <p v-else class="muted">{{ $t("documents.noMatch", { q }) }}</p>
   </div>
 </template>
 

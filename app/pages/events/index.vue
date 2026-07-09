@@ -28,39 +28,37 @@ async function startCustom() {
   <div>
     <div class="ev-head">
       <div>
-        <p class="marker" v-reveal="0" style="margin-bottom:12px">Life events</p>
-        <h1 v-reveal="{ delay: 0.03 }" style="max-width:14ch;margin-bottom:16px">Not folders. Moments.</h1>
+        <p class="marker" v-reveal="0" style="margin-bottom:12px">{{ $t("nav.events") }}</p>
+        <h1 v-reveal="{ delay: 0.03 }" style="max-width:14ch;margin-bottom:16px">{{ $t("events.heroTitle") }}</h1>
         <p v-reveal="{ delay: 0.06 }" class="muted" style="max-width:44ch;font-size:1.05rem">
-          Tell Almirah what you're doing. It shows the documents usually needed, links the
-          ones you already have, and reveals what's missing.
+          {{ $t("events.intro") }}
         </p>
       </div>
       <div v-reveal="{ delay: 0.1 }" class="ev-head-illo"><EventsIllustration /></div>
     </div>
 
     <section v-if="events.length" style="margin-top:48px" v-reveal="0">
-      <p class="marker" style="margin-bottom:18px"><b>01</b> In progress</p>
+      <p class="marker" style="margin-bottom:18px"><b>01</b> {{ $t("events.inProgress") }}</p>
       <div class="ev-grid">
         <NuxtLink v-for="e in events" :key="e.id" :to="`/events/${e.id}`" class="ev-card"
           :style="{ '--c': catColor(eventVisual(e.templateKey).cat), '--cs': catSoft(eventVisual(e.templateKey).cat) }">
           <span class="ev-ic"><component :is="eventVisual(e.templateKey).icon" :size="24" :stroke-width="1.8" /></span>
           <span class="ev-h">{{ e.title }}</span>
-          <span class="ev-go">Continue <span aria-hidden="true">→</span></span>
+          <span class="ev-go">{{ $t("events.continue") }} <span aria-hidden="true">→</span></span>
         </NuxtLink>
       </div>
     </section>
 
     <section style="margin-top:48px" v-reveal="0">
-      <p class="marker" style="margin-bottom:18px"><b>{{ events.length ? "02" : "01" }}</b> Create your own</p>
+      <p class="marker" style="margin-bottom:18px"><b>{{ events.length ? "02" : "01" }}</b> {{ $t("events.createOwn") }}</p>
       <div class="ev-custom">
-        <input v-model="customTitle" placeholder="Name your own event, e.g. Renew work visa, Wedding, Start a business"
-          @keydown.enter="startCustom" />
-        <button class="btn primary" :disabled="!customTitle.trim()" @click="startCustom">Create</button>
+        <input v-model="customTitle" :placeholder="$t('events.customPlaceholder')" @keydown.enter="startCustom" />
+        <button class="btn primary" :disabled="!customTitle.trim()" @click="startCustom">{{ $t("events.create") }}</button>
       </div>
     </section>
 
     <section style="margin-top:44px" v-reveal="0">
-      <p class="marker" style="margin-bottom:18px"><b>{{ events.length ? "03" : "02" }}</b> Or start from a playbook</p>
+      <p class="marker" style="margin-bottom:18px"><b>{{ events.length ? "03" : "02" }}</b> {{ $t("events.orPlaybook") }}</p>
       <div class="ev-grid">
         <button v-for="(t, i) in LIFE_EVENT_TEMPLATES" :key="t.key" class="ev-card"
           v-reveal="{ delay: 0.05 + i * 0.04 }"
@@ -69,7 +67,7 @@ async function startCustom() {
           <span class="ev-ic"><component :is="eventVisual(t.key).icon" :size="24" :stroke-width="1.8" /></span>
           <span class="ev-h">{{ t.label }}</span>
           <span class="ev-p">{{ t.description }}</span>
-          <span class="ev-go">Start <span aria-hidden="true">→</span></span>
+          <span class="ev-go">{{ $t("events.start") }} <span aria-hidden="true">→</span></span>
         </button>
       </div>
     </section>

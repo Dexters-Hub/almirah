@@ -30,18 +30,18 @@ async function eraseAll() {
 
 <template>
   <div>
-    <p class="marker" v-reveal="0" style="margin-bottom:10px">Settings</p>
-    <h1 v-reveal="{ delay: 0.03 }" style="margin:0 0 40px">Integrations & data.</h1>
+    <p class="marker" v-reveal="0" style="margin-bottom:10px">{{ $t("nav.settings") }}</p>
+    <h1 v-reveal="{ delay: 0.03 }" style="margin:0 0 40px">{{ $t("settings.title") }}</h1>
 
     <section v-reveal="{ delay: 0.05 }" style="margin-bottom:48px">
-      <p class="marker" style="margin-bottom:18px"><b>01</b> Integrations</p>
+      <p class="marker" style="margin-bottom:18px"><b>01</b> {{ $t("settings.integrations") }}</p>
       <div class="stack">
         <div v-for="ig in integrations" :key="ig.key" class="ig">
           <div class="grow">
             <div class="row" style="gap:10px">
               <strong class="ig-name">{{ ig.name }}</strong>
               <span class="badge" :class="ig.status === 'active' ? 'ok' : 'neutral'">
-                <span class="dot"></span>{{ ig.status === "active" ? "Active" : "Planned" }}
+                <span class="dot"></span>{{ ig.status === "active" ? $t("settings.active") : $t("settings.planned") }}
               </span>
             </div>
             <p class="muted" style="margin:6px 0 0;font-size:.9rem;max-width:60ch">{{ ig.desc }}</p>
@@ -55,6 +55,7 @@ async function eraseAll() {
 
     <section v-reveal="{ delay: 0.08 }" style="margin-bottom:48px">
       <p class="marker" style="margin-bottom:18px"><b>02</b> {{ $t("settings.language") }}</p>
+      <!-- language switcher below -->
       <div class="row" style="gap:10px">
         <button v-for="l in locales" :key="l.code" class="chip" :class="{ sel: locale === l.code }" @click="setLocale(l.code)">
           {{ l.name }}
@@ -63,16 +64,12 @@ async function eraseAll() {
     </section>
 
     <section v-reveal="{ delay: 0.11 }" style="border-top:1px solid var(--line);padding-top:26px">
-      <p class="marker" style="margin-bottom:18px"><b>03</b> Your data</p>
+      <p class="marker" style="margin-bottom:18px"><b>03</b> {{ $t("settings.data") }}</p>
       <div class="row" style="gap:12px">
-        <button class="btn ghost sm" @click="redoSetup">Re-run setup</button>
-        <button class="btn ghost sm" style="color:var(--danger);border-color:var(--danger)" @click="eraseAll">Erase all data</button>
+        <button class="btn ghost sm" @click="redoSetup">{{ $t("settings.reRun") }}</button>
+        <button class="btn ghost sm" style="color:var(--danger);border-color:var(--danger)" @click="eraseAll">{{ $t("settings.erase") }}</button>
       </div>
-      <p class="muted" style="margin-top:14px;font-size:.88rem;max-width:56ch">
-        Change your name, accent and focus anytime by re-running setup. Everything lives only on
-        this device. Erasing removes every document, event and file for good. There is no cloud
-        copy to restore from.
-      </p>
+      <p class="muted" style="margin-top:14px;font-size:.88rem;max-width:56ch">{{ $t("settings.dataNote") }}</p>
     </section>
   </div>
 </template>
