@@ -18,7 +18,10 @@
     <main class="main">
       <div class="content">
         <slot />
-        <div class="foot-line"><span class="dot" aria-hidden="true"></span> Stored only on this device · nothing is uploaded</div>
+        <div class="foot-line">
+          <span class="dot" aria-hidden="true"></span> Stored only on this device · nothing is uploaded
+          <span style="margin-left:auto"><NuxtLink to="/">About Almirah ↗</NuxtLink></span>
+        </div>
       </div>
     </main>
   </div>

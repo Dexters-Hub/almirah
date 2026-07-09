@@ -104,6 +104,19 @@ export async function createEventFromTemplate(
   return event;
 }
 
+/** A blank, user-named event with no template (no preset checklist). */
+export async function createCustomEvent(title: string): Promise<LifeEvent> {
+  const event: LifeEvent = {
+    id: id(),
+    title: title.trim() || "New event",
+    status: "planned",
+    createdAt: nowIso(),
+    updatedAt: nowIso(),
+  };
+  await db.events.add(event);
+  return event;
+}
+
 /**
  * When a document is added, offer to auto-create its usual dependency edges.
  * Returns the typeKeys that were suggested so the UI can confirm with the user.

@@ -2,17 +2,24 @@
 import { useRouter } from "vue-router";
 import { db } from "~/lib/db";
 import { useLiveQuery } from "~/composables/useLiveQuery";
+import { ref } from "vue";
 import { LIFE_EVENT_TEMPLATES } from "~/data/templates.india";
-import { createEventFromTemplate } from "~/lib/repo";
+import { createEventFromTemplate, createCustomEvent } from "~/lib/repo";
 import { eventVisual } from "~/lib/eventVisuals";
 import { catColor, catSoft } from "~/lib/categories";
 import type { LifeEvent } from "~/lib/model";
 
 const router = useRouter();
 const events = useLiveQuery<LifeEvent[]>(() => db.events.toArray(), []);
+const customTitle = ref("");
 
 async function start(key: string) {
   const ev = await createEventFromTemplate(key);
+  router.push(`/events/${ev.id}`);
+}
+async function startCustom() {
+  if (!customTitle.value.trim()) return;
+  const ev = await createCustomEvent(customTitle.value);
   router.push(`/events/${ev.id}`);
 }
 </script>
@@ -44,7 +51,16 @@ async function start(key: string) {
     </section>
 
     <section style="margin-top:48px" v-reveal="0">
-      <p class="marker" style="margin-bottom:18px"><b>{{ events.length ? "02" : "01" }}</b> Start something</p>
+      <p class="marker" style="margin-bottom:18px"><b>{{ events.length ? "02" : "01" }}</b> Create your own</p>
+      <div class="ev-custom">
+        <input v-model="customTitle" placeholder="Name your own event, e.g. Renew work visa, Wedding, Start a business"
+          @keydown.enter="startCustom" />
+        <button class="btn primary" :disabled="!customTitle.trim()" @click="startCustom">Create</button>
+      </div>
+    </section>
+
+    <section style="margin-top:44px" v-reveal="0">
+      <p class="marker" style="margin-bottom:18px"><b>{{ events.length ? "03" : "02" }}</b> Or start from a playbook</p>
       <div class="ev-grid">
         <button v-for="(t, i) in LIFE_EVENT_TEMPLATES" :key="t.key" class="ev-card"
           v-reveal="{ delay: 0.05 + i * 0.04 }"
@@ -61,6 +77,10 @@ async function start(key: string) {
 </template>
 
 <style scoped>
+.ev-custom { display: flex; gap: 12px; max-width: 620px; }
+.ev-custom input { flex: 1; }
+@media (max-width: 520px) { .ev-custom { flex-direction: column; } }
+
 .ev-head { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 .ev-head-illo { flex: 0 0 auto; }
 @media (max-width: 820px) { .ev-head-illo { display: none; } }

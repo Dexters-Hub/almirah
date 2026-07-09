@@ -114,7 +114,8 @@ p { margin: 0 0 .7em; }
 /* Plain content links: quiet, underline only on hover. */
 a { color: var(--accent); text-decoration: none; text-underline-offset: 3px; }
 a:not(.btn):not(.side-link):not(.tile):hover { text-decoration: underline; }
-.topnav a:hover, .lp-links a:hover { text-decoration: none; }
+/* Nav links use their own animated underline, never text-decoration. */
+.topnav a, .lp-links a, .topnav a:hover, .lp-links a:hover { text-decoration: none !important; }
 
 .eyebrow { text-transform: uppercase; letter-spacing: .2em; font-size: .68rem; font-weight: 700; color: var(--ink-3); }
 .muted { color: var(--ink-2); }

@@ -52,10 +52,27 @@ const readyCount = computed(() => checklist.value.filter((c) => c.attached).leng
 const total = computed(() => checklist.value.length);
 const done = computed(() => total.value > 0 && readyCount.value === total.value);
 
+// Custom (template-less) events: attach any document freely.
+const linkDocId = ref("");
+const attachedDocs = computed(() => {
+  const ids = new Set(edges.value.map((e) => e.from));
+  return docs.value.filter((d) => ids.has(d.id));
+});
+const unattached = computed(() => {
+  const ids = new Set(edges.value.map((e) => e.from));
+  return docs.value.filter((d) => !ids.has(d.id));
+});
+
 async function attach(docId: string, label?: string) {
   await link(docId, "document", eventId.value, "event", "required_for");
   toast(`${label ?? "Document"} linked`);
   refresh.value++;
+}
+async function attachSelected() {
+  if (!linkDocId.value) return;
+  const d = docs.value.find((x) => x.id === linkDocId.value);
+  await attach(linkDocId.value, d?.title);
+  linkDocId.value = "";
 }
 async function remove() {
   if (!confirm("Delete this life event? Your documents themselves are kept.")) return;
@@ -82,8 +99,8 @@ async function remove() {
       </label>
     </div>
 
-    <!-- Progress, one quiet typographic block -->
-    <section class="row" v-reveal="{ delay: 0.05 }" style="gap:26px;align-items:center;margin-top:44px">
+    <!-- Progress, one quiet typographic block (template events only) -->
+    <section v-if="template" class="row" v-reveal="{ delay: 0.05 }" style="gap:26px;align-items:center;margin-top:44px">
       <ProgressRing :value="readyCount" :max="total" :size="92" />
       <div>
         <p class="marker" style="margin-bottom:4px">{{ done ? "Ready to go" : "Getting there" }}</p>
@@ -93,7 +110,28 @@ async function remove() {
       </div>
     </section>
 
-    <section aria-label="Required documents" v-reveal="{ delay: 0.08 }" style="margin-top:44px">
+    <!-- Custom event: free-form document attaching -->
+    <section v-if="!template" v-reveal="{ delay: 0.08 }" style="margin-top:44px">
+      <p class="marker" style="margin-bottom:16px"><b>01</b> Documents</p>
+      <div v-if="attachedDocs.length" class="index">
+        <NuxtLink v-for="d in attachedDocs" :key="d.id" :to="`/documents/${d.id}`" class="ck-row" style="grid-template-columns:1fr auto">
+          <span class="name" style="font-family:var(--font-display);font-weight:440;font-size:1.1rem">{{ d.title }}</span>
+          <span class="cat">{{ DOCUMENT_TYPE_MAP[d.typeKey]?.label }}</span>
+        </NuxtLink>
+      </div>
+      <p v-else class="muted" style="margin:0">No documents linked yet. Attach the ones this event needs.</p>
+      <div class="row" style="margin-top:16px">
+        <select v-model="linkDocId" aria-label="Link a document" style="flex:1;min-width:200px;max-width:360px">
+          <option value="">Link a document…</option>
+          <option v-for="d in unattached" :key="d.id" :value="d.id">{{ d.title }}</option>
+        </select>
+        <button class="primary sm" :disabled="!linkDocId" @click="attachSelected">Link</button>
+        <NuxtLink v-if="!docs.length" class="btn ghost sm" to="/documents/new">Add a document first</NuxtLink>
+      </div>
+    </section>
+
+    <!-- Template event: the preset checklist -->
+    <section v-else aria-label="Required documents" v-reveal="{ delay: 0.08 }" style="margin-top:44px">
       <p class="marker" style="margin-bottom:16px"><b>01</b> Documents needed</p>
       <div class="index">
         <div v-for="c in checklist" :key="c.typeKey" class="ck-row">
